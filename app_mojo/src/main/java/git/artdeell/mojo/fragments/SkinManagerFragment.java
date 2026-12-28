@@ -162,7 +162,7 @@ public class SkinManagerFragment extends Fragment {
         if (mSkinFile != null && mSkinFile.exists()) {
             Bitmap bitmap = BitmapFactory.decodeFile(mSkinFile.getAbsolutePath());
             if (bitmap != null) {
-                mPreviewImage.setImageBitmap(bitmap);
+                mPreviewImage.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(bitmap));
                 hasSkin = true;
             }
         }

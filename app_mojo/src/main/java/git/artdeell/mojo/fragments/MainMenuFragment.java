@@ -87,7 +87,7 @@ public class MainMenuFragment extends Fragment {
             if (skinFile.exists()) {
                 Bitmap skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
                 if (skinBitmap != null) {
-                    mainMenuSkinPreview.setImageBitmap(skinBitmap);
+                    mainMenuSkinPreview.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(skinBitmap));
                 }
             }
             mainMenuSkinPreview.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
