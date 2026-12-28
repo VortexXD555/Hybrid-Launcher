@@ -118,6 +118,8 @@ public final class LocalSkinServer {
     private void sendResponse(OutputStream out, String status, String contentType, byte[] body) throws IOException {
         String header = "HTTP/1.1 " + status + "\r\n"
                 + "Content-Type: " + contentType + "\r\n"
+                + "Cache-Control: no-store, no-cache, must-revalidate\r\n"
+                + "Pragma: no-cache\r\n"
                 + "Content-Length: " + body.length + "\r\n"
                 + "Connection: close\r\n\r\n";
         out.write(header.getBytes(StandardCharsets.UTF_8));

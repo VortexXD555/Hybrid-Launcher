@@ -32,7 +32,10 @@ public class ModpackInstaller {
             // Install the modpack
             loaderInstaller = installFunction.installModpack(modpackFile, instance.getGameDirectory());
 
-            if(loaderInstaller == null) throw new IOException("Unknown modpack mod loader information");
+            if(loaderInstaller == null) {
+                ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed successfully!", Toast.LENGTH_SHORT).show());
+                return null;
+            }
 
             if(loaderInstaller.requiresGuiInstallation()) {
                 InstanceInstaller instanceInstaller = loaderInstaller.createInstaller();
