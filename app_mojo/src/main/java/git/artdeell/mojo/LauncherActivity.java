@@ -327,6 +327,15 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mProgressLayout = findViewById(R.id.progress_layout);
+        ImageButton downloadButton = findViewById(R.id.download_button);
+        if (downloadButton != null) {
+            downloadButton.setOnClickListener(v -> Tools.swapFragment(
+                    this,
+                    git.artdeell.mojo.fragments.SearchModFragment.class,
+                    git.artdeell.mojo.fragments.SearchModFragment.TAG,
+                    null
+            ));
+        }
         ImageButton skinHeadButton = findViewById(R.id.skin_head_button);
         if (skinHeadButton != null) {
             skinHeadButton.setOnClickListener(v -> Tools.swapFragment(
