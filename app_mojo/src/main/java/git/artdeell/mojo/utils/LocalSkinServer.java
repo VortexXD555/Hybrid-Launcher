@@ -83,14 +83,17 @@ public final class LocalSkinServer {
     }
 
     private void sendProfileJson(OutputStream out) throws IOException {
+        File skinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
         File capeFile = new File(Tools.DIR_GAME_HOME, "skins/custom_cape.png");
+        long skinVersion = skinFile.exists() ? skinFile.lastModified() : System.currentTimeMillis();
+        long capeVersion = capeFile.exists() ? capeFile.lastModified() : System.currentTimeMillis();
         StringBuilder textures = new StringBuilder();
         textures.append("{\"timestamp\":").append(System.currentTimeMillis())
                 .append(",\"profileId\":\"").append(mUuid)
                 .append("\",\"profileName\":\"").append(mUsername)
-                .append("\",\"textures\":{\"SKIN\":{\"url\":\"http://127.0.0.1:").append(mPort).append("/textures/skin.png\"}");
+                .append("\",\"textures\":{\"SKIN\":{\"url\":\"http://127.0.0.1:").append(mPort).append("/textures/skin.png?v=").append(skinVersion).append("\"}");
         if (capeFile.exists()) {
-            textures.append(",\"CAPE\":{\"url\":\"http://127.0.0.1:").append(mPort).append("/textures/cape.png\"}");
+            textures.append(",\"CAPE\":{\"url\":\"http://127.0.0.1:").append(mPort).append("/textures/cape.png?v=").append(capeVersion).append("\"}");
         }
         textures.append("}}");
         String base64 = Base64.encodeToString(textures.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
