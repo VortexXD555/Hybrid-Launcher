@@ -27,13 +27,26 @@ public class ModpackInstaller {
     public static LoaderInstaller installModpack(String modpackName, String title, File modpackFile, String icon, InstallFunction installFunction) throws IOException {
         // Build a new minecraft instance, folder first
         LoaderInstaller loaderInstaller;
+        Instance previousInstance = Instances.loadSelectedInstance();
         Instance instance = Instances.createInstance(i-> i.name = title, modpackName.substring(0, Math.min(16,modpackName.length())));
         try {
             // Install the modpack
             loaderInstaller = installFunction.installModpack(modpackFile, instance.getGameDirectory());
 
             if(loaderInstaller == null) {
-                ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed successfully!", Toast.LENGTH_SHORT).show());
+                File targetDir = (previousInstance != null && previousInstance.getGameDirectory() != null)
+                        ? previousInstance.getGameDirectory()
+                        : null;
+                if (targetDir != null) {
+                    copySubdirIfExists(new File(instance.getGameDirectory(), "resourcepacks"), new File(targetDir, "resourcepacks"));
+                    copySubdirIfExists(new File(instance.getGameDirectory(), "shaderpacks"), new File(targetDir, "shaderpacks"));
+                    copySubdirIfExists(new File(instance.getGameDirectory(), "mods"), new File(targetDir, "mods"));
+                    org.apache.commons.io.FileUtils.deleteQuietly(instance.getGameDirectory());
+                    String targetName = previousInstance.name;
+                    ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed into " + targetName, Toast.LENGTH_SHORT).show());
+                } else {
+                    ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed successfully!", Toast.LENGTH_SHORT).show());
+                }
                 return null;
             }
 
@@ -97,6 +110,19 @@ public class ModpackInstaller {
         }
 
         return installModpack(modpackName, name, modpackFile, icon, installFunction);
+    }
+
+    private static void copySubdirIfExists(File srcDir, File dstDir) throws IOException {
+        if (!srcDir.exists() || !srcDir.isDirectory()) return;
+        File[] files = srcDir.listFiles();
+        if (files == null || files.length == 0) return;
+        if (!dstDir.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            dstDir.mkdirs();
+        }
+        for (File f : files) {
+            org.apache.commons.io.FileUtils.copyFile(f, new File(dstDir, f.getName()));
+        }
     }
 
     public interface InstallFunction {
