@@ -55,7 +55,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/social_divider"/>
 
-            <ImageView
+            <view
+                class="git.artdeell.mojo.utils.HybridUI$SkinView3D"
                 android:id="@+id/main_menu_skin_preview"
                 android:layout_width="180dp"
                 android:layout_height="220dp"
@@ -66,9 +67,7 @@
                 android:focusable="true"
                 android:elevation="8dp"
                 android:translationZ="8dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_mojo_full"
-                android:contentDescription="Skin preview"
+                android:contentDescription="3D Skin preview"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/social_media_button" />
 

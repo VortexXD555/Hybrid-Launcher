@@ -81,28 +81,26 @@ public class MainMenuFragment extends Fragment {
         if (mSkinManagerButton != null) {
             mSkinManagerButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
-        ImageView mainMenuSkinPreview = view.findViewById(R.id.main_menu_skin_preview);
-        if (mainMenuSkinPreview != null) {
+        View mainMenuSkinPreview = view.findViewById(R.id.main_menu_skin_preview);
+        if (mainMenuSkinPreview instanceof git.artdeell.mojo.utils.HybridUI.SkinView3D) {
+            git.artdeell.mojo.utils.HybridUI.SkinView3D skin3d = (git.artdeell.mojo.utils.HybridUI.SkinView3D) mainMenuSkinPreview;
             File skinFile = new File(git.artdeell.mojo.Tools.DIR_GAME_HOME, "skins/custom_skin.png");
             if (skinFile.exists()) {
                 Bitmap skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
                 if (skinBitmap != null) {
-                    final boolean[] showingBack = {false};
-                    mainMenuSkinPreview.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(skinBitmap));
-                    mainMenuSkinPreview.setOnClickListener(v -> {
-                        showingBack[0] = !showingBack[0];
-                        mainMenuSkinPreview.setImageBitmap(showingBack[0]
-                                ? git.artdeell.mojo.utils.SkinPreviewHelper.renderBackBody(skinBitmap)
-                                : git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(skinBitmap));
-                    });
-                    mainMenuSkinPreview.setOnLongClickListener(v -> {
-                        Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null);
-                        return true;
-                    });
+                    skin3d.setSkin(skinBitmap);
                 }
-            } else {
-                mainMenuSkinPreview.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
             }
+        } else if (mainMenuSkinPreview instanceof ImageView) {
+            ImageView iv = (ImageView) mainMenuSkinPreview;
+            File skinFile = new File(git.artdeell.mojo.Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+            if (skinFile.exists()) {
+                Bitmap skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+                if (skinBitmap != null) {
+                    iv.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(skinBitmap));
+                }
+            }
+            iv.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
 
 
