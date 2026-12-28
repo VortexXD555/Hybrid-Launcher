@@ -1,53 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="@dimen/padding_heavy">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Skin Manager"
-        android:textSize="@dimen/_16ssp"
-        android:textStyle="bold"
-        android:layout_marginBottom="@dimen/padding_medium" />
-
-    <ImageView
-        android:id="@+id/skin_preview_image"
-        android:layout_width="160dp"
-        android:layout_height="160dp"
-        android:scaleType="fitCenter"
-        android:background="@drawable/background_line"
-        android:padding="@dimen/padding_medium"
-        android:contentDescription="Skin preview"
-        android:layout_marginBottom="@dimen/padding_medium" />
-
-    <TextView
-        android:id="@+id/skin_status_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="No custom skin selected"
-        android:layout_marginBottom="@dimen/padding_large" />
+    android:layout_height="match_parent">
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="@dimen/padding_heavy">
 
-        <com.kdt.mcgui.MineButton
-            android:id="@+id/skin_select_button"
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Select Skin PNG"
-            android:layout_marginEnd="@dimen/padding_medium" />
+            android:text="Skin &amp; Cape Manager"
+            android:textSize="@dimen/_16ssp"
+            android:textStyle="bold"
+            android:layout_marginBottom="@dimen/padding_medium" />
 
-        <com.kdt.mcgui.MineButton
-            android:id="@+id/skin_remove_button"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="@dimen/padding_medium">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_marginEnd="@dimen/padding_large">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Skin"
+                    android:layout_marginBottom="4dp" />
+
+                <ImageView
+                    android:id="@+id/skin_preview_image"
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
+                    android:scaleType="fitCenter"
+                    android:background="@drawable/background_line"
+                    android:padding="@dimen/padding_medium"
+                    android:contentDescription="Skin preview" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cape"
+                    android:layout_marginBottom="4dp" />
+
+                <ImageView
+                    android:id="@+id/cape_preview_image"
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
+                    android:scaleType="fitCenter"
+                    android:background="@drawable/background_line"
+                    android:padding="@dimen/padding_medium"
+                    android:contentDescription="Cape preview" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/skin_status_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Remove" />
+            android:text="No custom skin selected"
+            android:layout_marginBottom="@dimen/padding_medium" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="@dimen/padding_medium">
+
+            <EditText
+                android:id="@+id/skin_username_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxWidth="280dp"
+                android:hint="Enter Minecraft username"
+                android:inputType="textNoSuggestions"
+                android:singleLine="true"
+                android:layout_marginEnd="@dimen/padding_medium" />
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/skin_fetch_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Fetch Skin" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="@dimen/padding_medium">
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/skin_select_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Select Skin PNG"
+                android:layout_marginEnd="@dimen/padding_medium" />
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/skin_remove_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Remove Skin" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/cape_select_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Select Cape PNG"
+                android:layout_marginEnd="@dimen/padding_medium" />
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/cape_remove_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Remove Cape" />
+        </LinearLayout>
+
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>
