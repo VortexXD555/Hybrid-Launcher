@@ -202,6 +202,12 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         }
     }
 
+    private void switchCategory(String projectType) {
+        mSearchFilters.projectType = projectType;
+        mSearchFilters.isModpack = "modpack".equals(projectType);
+        searchMods(mSearchEditText.getText().toString());
+    }
+
     private void searchMods(String name) {
         mSearchProgressBar.setVisibility(View.VISIBLE);
         mSearchFilters.name = name == null ? "" : name;
