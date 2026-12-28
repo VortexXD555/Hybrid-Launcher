@@ -162,20 +162,27 @@ public class LauncherActivity extends BaseActivity {
         View splashOverlay = findViewById(R.id.splash_overlay);
         android.widget.ProgressBar splashProgress = findViewById(R.id.splash_progress_bar);
         final android.speech.tts.TextToSpeech[] ttsHolder = new android.speech.tts.TextToSpeech[1];
+        final boolean[] ttsReady = {false};
+        final boolean[] splashDone = {false};
         ttsHolder[0] = new android.speech.tts.TextToSpeech(getApplicationContext(), status -> {
             if (status == android.speech.tts.TextToSpeech.SUCCESS && ttsHolder[0] != null) {
                 ttsHolder[0].setLanguage(java.util.Locale.US);
+                ttsReady[0] = true;
+                if (splashDone[0]) {
+                    ttsHolder[0].speak("Welcome to Hybrid Launcher", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "hybrid_welcome");
+                }
             }
         });
         if (splashOverlay != null && splashProgress != null) {
             android.animation.ObjectAnimator barAnim = android.animation.ObjectAnimator.ofInt(splashProgress, "progress", 0, 100);
-            barAnim.setDuration(1800);
+            barAnim.setDuration(3500);
             barAnim.addListener(new android.animation.AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(android.animation.Animator animation) {
-                    splashOverlay.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+                    splashOverlay.animate().alpha(0f).setDuration(500).withEndAction(() -> {
                         splashOverlay.setVisibility(View.GONE);
-                        if (ttsHolder[0] != null) {
+                        splashDone[0] = true;
+                        if (ttsReady[0] && ttsHolder[0] != null) {
                             ttsHolder[0].speak("Welcome to Hybrid Launcher", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "hybrid_welcome");
                         }
                     }).start();
