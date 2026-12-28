@@ -34,30 +34,13 @@
             android:padding="@dimen/padding_medium"
             android:layout_marginEnd="@dimen/padding_medium">
 
-            <LinearLayout
+            <view
+                class="git.artdeell.mojo.utils.HybridUI$SkinView3D"
+                android:id="@+id/skin_3d_preview"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:orientation="horizontal"
-                android:gravity="center">
-
-                <ImageView
-                    android:id="@+id/skin_preview_image"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="Skin front preview"
-                    android:layout_marginEnd="6dp" />
-
-                <ImageView
-                    android:id="@+id/skin_back_preview_image"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="Skin back preview" />
-            </LinearLayout>
+                android:contentDescription="3D Skin preview" />
 
             <TextView
                 android:id="@+id/skin_status_text"

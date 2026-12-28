@@ -36,8 +36,7 @@ import git.artdeell.mojo.Tools;
 public class SkinManagerFragment extends Fragment {
     public static final String TAG = "SkinManagerFragment";
 
-    private ImageView mPreviewImage;
-    private ImageView mBackPreviewImage;
+    private git.artdeell.mojo.utils.HybridUI.SkinView3D mSkin3DPreview;
     private ImageView mCapePreviewImage;
     private TextView mStatusText;
     private EditText mUsernameInput;
@@ -64,8 +63,7 @@ public class SkinManagerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mPreviewImage = view.findViewById(R.id.skin_preview_image);
-        mBackPreviewImage = view.findViewById(R.id.skin_back_preview_image);
+        mSkin3DPreview = view.findViewById(R.id.skin_3d_preview);
         mCapePreviewImage = view.findViewById(R.id.cape_preview_image);
         mStatusText = view.findViewById(R.id.skin_status_text);
         mUsernameInput = view.findViewById(R.id.skin_username_input);
@@ -177,18 +175,14 @@ public class SkinManagerFragment extends Fragment {
         if (mSkinFile != null && mSkinFile.exists()) {
             Bitmap bitmap = BitmapFactory.decodeFile(mSkinFile.getAbsolutePath());
             if (bitmap != null) {
-                mPreviewImage.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(bitmap));
-                if (mBackPreviewImage != null) {
-                    mBackPreviewImage.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderBackBody(bitmap));
+                if (mSkin3DPreview != null) {
+                    mSkin3DPreview.setSkin(bitmap);
                 }
                 hasSkin = true;
             }
         }
-        if (!hasSkin) {
-            mPreviewImage.setImageDrawable(null);
-            if (mBackPreviewImage != null) {
-                mBackPreviewImage.setImageDrawable(null);
-            }
+        if (!hasSkin && mSkin3DPreview != null) {
+            mSkin3DPreview.setSkin(null);
         }
         mRemoveButton.setEnabled(hasSkin);
 
