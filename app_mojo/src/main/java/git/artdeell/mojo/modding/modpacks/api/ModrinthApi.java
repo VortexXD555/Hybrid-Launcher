@@ -174,7 +174,7 @@ public class ModrinthApi implements ModpackApi{
                     targetDir.mkdirs();
                 }
                 File targetFile = new File(targetDir, mrpackFile.getName());
-                FileUtils.copyFile(mrpackFile, targetFile);
+                org.apache.commons.io.FileUtils.copyFile(mrpackFile, targetFile);
                 return null;
             }
             ModrinthIndex modrinthIndex = Tools.GLOBAL_GSON.fromJson(
