@@ -338,6 +338,13 @@ public class LauncherActivity extends BaseActivity {
         }
         ImageButton skinHeadButton = findViewById(R.id.skin_head_button);
         if (skinHeadButton != null) {
+            java.io.File skinFile = new java.io.File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+            if (skinFile.exists()) {
+                android.graphics.Bitmap skinBitmap = android.graphics.BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+                if (skinBitmap != null) {
+                    skinHeadButton.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderHead(skinBitmap));
+                }
+            }
             skinHeadButton.setOnClickListener(v -> Tools.swapFragment(
                     this,
                     git.artdeell.mojo.fragments.SkinManagerFragment.class,

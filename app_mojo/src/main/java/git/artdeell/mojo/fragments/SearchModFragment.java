@@ -205,7 +205,11 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     private void switchCategory(String projectType) {
         mSearchFilters.projectType = projectType;
         mSearchFilters.isModpack = "modpack".equals(projectType);
-        searchMods(mSearchEditText.getText().toString());
+        mSearchProgressBar.setVisibility(View.VISIBLE);
+        mStatusTextView.setVisibility(View.GONE);
+        String query = mSearchEditText.getText() != null ? mSearchEditText.getText().toString() : "";
+        mSearchFilters.name = query;
+        mModItemAdapter.performSearchQuery(mSearchFilters);
     }
 
     private void searchMods(String name) {

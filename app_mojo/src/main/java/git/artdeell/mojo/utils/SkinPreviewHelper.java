@@ -9,6 +9,27 @@ public final class SkinPreviewHelper {
     private SkinPreviewHelper() {}
 
     /**
+     * Assembles a crisp square head preview (with hat overlay) from a Minecraft skin PNG.
+     */
+    public static Bitmap renderHead(Bitmap skin) {
+        if (skin == null || skin.getWidth() < 64 || skin.getHeight() < 32) {
+            return skin;
+        }
+        int scale = 8;
+        Bitmap out = Bitmap.createBitmap(8 * scale, 8 * scale, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        Paint paint = new Paint();
+        paint.setFilterBitmap(false);
+        paint.setAntiAlias(false);
+
+        // Head (8,8 -> 16,16)
+        drawPart(canvas, skin, paint, 8, 8, 8, 8, 0, 0, scale);
+        // Hat overlay (40,8 -> 48,16)
+        drawPart(canvas, skin, paint, 40, 8, 8, 8, 0, 0, scale);
+        return out;
+    }
+
+    /**
      * Assembles a crisp standing front-body character preview from a standard 64x64 or 64x32 Minecraft skin PNG.
      */
     public static Bitmap renderFrontBody(Bitmap skin) {
