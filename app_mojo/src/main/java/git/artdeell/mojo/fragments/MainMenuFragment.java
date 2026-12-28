@@ -5,10 +5,13 @@ import static git.artdeell.mojo.Tools.shareLog;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -77,6 +80,17 @@ public class MainMenuFragment extends Fragment {
         }
         if (mSkinManagerButton != null) {
             mSkinManagerButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        }
+        ImageView mainMenuSkinPreview = view.findViewById(R.id.main_menu_skin_preview);
+        if (mainMenuSkinPreview != null) {
+            File skinFile = new File(git.artdeell.mojo.Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+            if (skinFile.exists()) {
+                Bitmap skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+                if (skinBitmap != null) {
+                    mainMenuSkinPreview.setImageBitmap(skinBitmap);
+                }
+            }
+            mainMenuSkinPreview.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
 
 
