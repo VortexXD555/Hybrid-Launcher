@@ -159,25 +159,30 @@ public class LauncherActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mojo_ui);
-        View rootContent = findViewById(android.R.id.content);
-        if (rootContent != null) {
-            rootContent.setAlpha(0f);
-            rootContent.setScaleX(0.95f);
-            rootContent.setScaleY(0.95f);
-            rootContent.animate()
-                    .alpha(1f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(450)
-                    .start();
-        }
+        View splashOverlay = findViewById(R.id.splash_overlay);
+        android.widget.ProgressBar splashProgress = findViewById(R.id.splash_progress_bar);
         final android.speech.tts.TextToSpeech[] ttsHolder = new android.speech.tts.TextToSpeech[1];
         ttsHolder[0] = new android.speech.tts.TextToSpeech(getApplicationContext(), status -> {
             if (status == android.speech.tts.TextToSpeech.SUCCESS && ttsHolder[0] != null) {
                 ttsHolder[0].setLanguage(java.util.Locale.US);
-                ttsHolder[0].speak("Welcome to Hybrid Launcher", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "hybrid_welcome");
             }
         });
+        if (splashOverlay != null && splashProgress != null) {
+            android.animation.ObjectAnimator barAnim = android.animation.ObjectAnimator.ofInt(splashProgress, "progress", 0, 100);
+            barAnim.setDuration(1800);
+            barAnim.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    splashOverlay.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+                        splashOverlay.setVisibility(View.GONE);
+                        if (ttsHolder[0] != null) {
+                            ttsHolder[0].speak("Welcome to Hybrid Launcher", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "hybrid_welcome");
+                        }
+                    }).start();
+                }
+            });
+            barAnim.start();
+        }
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
 
         try {
