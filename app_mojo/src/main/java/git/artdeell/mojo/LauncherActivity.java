@@ -327,5 +327,30 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mProgressLayout = findViewById(R.id.progress_layout);
+        ImageButton downloadButton = findViewById(R.id.download_button);
+        if (downloadButton != null) {
+            downloadButton.setOnClickListener(v -> Tools.swapFragment(
+                    this,
+                    git.artdeell.mojo.fragments.SearchModFragment.class,
+                    git.artdeell.mojo.fragments.SearchModFragment.TAG,
+                    null
+            ));
+        }
+        ImageButton skinHeadButton = findViewById(R.id.skin_head_button);
+        if (skinHeadButton != null) {
+            java.io.File skinFile = new java.io.File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+            if (skinFile.exists()) {
+                android.graphics.Bitmap skinBitmap = android.graphics.BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+                if (skinBitmap != null) {
+                    skinHeadButton.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderHead(skinBitmap));
+                }
+            }
+            skinHeadButton.setOnClickListener(v -> Tools.swapFragment(
+                    this,
+                    git.artdeell.mojo.fragments.SkinManagerFragment.class,
+                    git.artdeell.mojo.fragments.SkinManagerFragment.TAG,
+                    null
+            ));
+        }
     }
 }

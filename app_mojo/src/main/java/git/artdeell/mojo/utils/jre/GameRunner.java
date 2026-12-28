@@ -380,6 +380,9 @@ public class GameRunner {
 
     private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
         String injectorUrl = account.authType.injectorUrl;
+        if(injectorUrl == null) {
+            injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
+        }
         if(injectorUrl == null) return;
         javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
     }

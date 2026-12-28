@@ -57,7 +57,10 @@ public class ModrinthApi implements ModpackApi{
         HashMap<String, Object> params = new HashMap<>();
         StringBuilder facetString = new StringBuilder();
         facetString.append("[");
-        facetString.append(String.format("[\"project_type:%s\"]", searchFilters.isModpack ? "modpack" : "mod"));
+        String projectType = (searchFilters.projectType != null && !searchFilters.projectType.isEmpty())
+                ? searchFilters.projectType
+                : (searchFilters.isModpack ? "modpack" : "mod");
+        facetString.append(String.format("[\"project_type:%s\"]", projectType));
         if(searchFilters.mcVersion != null && !searchFilters.mcVersion.isEmpty())
             facetString.append(String.format(",[\"versions:%s\"]", searchFilters.mcVersion));
         facetString.append("]");
@@ -157,6 +160,23 @@ public class ModrinthApi implements ModpackApi{
 
     private LoaderInstaller installMrpack(File mrpackFile, File instanceDestination) throws IOException {
         try (ZipFile modpackZipFile = new ZipFile(mrpackFile)){
+            if (modpackZipFile.getEntry("modrinth.index.json") == null) {
+                File targetDir;
+                if (modpackZipFile.getEntry("pack.mcmeta") != null) {
+                    targetDir = new File(instanceDestination, "resourcepacks");
+                } else if (modpackZipFile.getEntry("shaders/") != null || modpackZipFile.getEntry("shaders/composite.fsh") != null) {
+                    targetDir = new File(instanceDestination, "shaderpacks");
+                } else {
+                    targetDir = new File(instanceDestination, "mods");
+                }
+                if (!targetDir.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    targetDir.mkdirs();
+                }
+                File targetFile = new File(targetDir, mrpackFile.getName());
+                org.apache.commons.io.FileUtils.copyFile(mrpackFile, targetFile);
+                return null;
+            }
             ModrinthIndex modrinthIndex = Tools.GLOBAL_GSON.fromJson(
                     Tools.read(ZipUtils.getEntryStream(modpackZipFile, "modrinth.index.json")),
                     ModrinthIndex.class);

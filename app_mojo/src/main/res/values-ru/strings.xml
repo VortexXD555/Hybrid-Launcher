@@ -2,7 +2,7 @@
 <resources>
     <!-- <string name="control_more3"></string>
       <string name="control_more4"></string> -->
-    <string name="app_short_name">MJLauncher</string>
+    <string name="app_short_name">Hybrid Launcher</string>
     <string name="login_online_username_hint">Имя пользователя</string>
     <string name="login_online_login_label">Войти</string>
     <string name="hint_control_mapping">Нажмите на иконку шестерёнки ⚙, чтобы открыть меню действий.\nВыберите кнопку, чтобы удалить её или скопировать;\nизменить её свойства, размер или привязанные клавиши.</string>
@@ -479,7 +479,7 @@
     <string name="pref_blocklist_disable_title">Отключить чёрный список серверов</string>
     <string name="pref_blocklist_disable_description">Запрещает загрузку чёрного списка серверов МК. Это позволяет играть на заблокированных серверах (таких, как 6b6t.org)</string>
     <string name="driver_default_name">Встроенный драйвер</string>
-    <string name="driver_default_extra_name">MJLauncher</string>
+    <string name="driver_default_extra_name">Hybrid Launcher</string>
     <string name="driver_config_title">Установленные драйверы</string>
     <string name="driver_config_pref_title">Драйвер Vulkan</string>
     <string name="driver_config_pref_subtitle">Управление драйверами Vulkan и установка новых</string>
