@@ -87,10 +87,22 @@ public class MainMenuFragment extends Fragment {
             if (skinFile.exists()) {
                 Bitmap skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
                 if (skinBitmap != null) {
+                    final boolean[] showingBack = {false};
                     mainMenuSkinPreview.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(skinBitmap));
+                    mainMenuSkinPreview.setOnClickListener(v -> {
+                        showingBack[0] = !showingBack[0];
+                        mainMenuSkinPreview.setImageBitmap(showingBack[0]
+                                ? git.artdeell.mojo.utils.SkinPreviewHelper.renderBackBody(skinBitmap)
+                                : git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(skinBitmap));
+                    });
+                    mainMenuSkinPreview.setOnLongClickListener(v -> {
+                        Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null);
+                        return true;
+                    });
                 }
+            } else {
+                mainMenuSkinPreview.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
             }
-            mainMenuSkinPreview.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
 
 
