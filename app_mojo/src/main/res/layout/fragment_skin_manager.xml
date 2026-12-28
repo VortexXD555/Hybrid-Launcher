@@ -1,149 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/background_app"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    android:padding="@dimen/padding_medium">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Skin &amp; Cape"
+        android:textColor="@color/primary_text"
+        android:textSize="@dimen/_16ssp"
+        android:textStyle="bold"
+        android:layout_marginBottom="@dimen/padding_small" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="@dimen/padding_heavy">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Skin &amp; Cape Manager"
-            android:textSize="@dimen/_16ssp"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/padding_medium" />
-
+        <!-- Left Card: Side-by-side Front & Back standing preview (like CS Launcher) -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginBottom="@dimen/padding_medium">
+            android:background="@drawable/bg_mocha_card"
+            android:padding="@dimen/padding_medium"
+            android:layout_marginEnd="@dimen/padding_medium">
 
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:layout_marginEnd="@dimen/padding_large">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Skin"
-                    android:layout_marginBottom="4dp" />
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center">
 
                 <ImageView
                     android:id="@+id/skin_preview_image"
-                    android:layout_width="140dp"
-                    android:layout_height="140dp"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:scaleType="fitCenter"
-                    android:background="@drawable/background_line"
-                    android:padding="@dimen/padding_medium"
-                    android:contentDescription="Skin preview" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cape"
-                    android:layout_marginBottom="4dp" />
+                    android:contentDescription="Skin front preview"
+                    android:layout_marginEnd="6dp" />
 
                 <ImageView
-                    android:id="@+id/cape_preview_image"
-                    android:layout_width="140dp"
-                    android:layout_height="140dp"
+                    android:id="@+id/skin_back_preview_image"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:scaleType="fitCenter"
-                    android:background="@drawable/background_line"
-                    android:padding="@dimen/padding_medium"
-                    android:contentDescription="Cape preview" />
+                    android:contentDescription="Skin back preview" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/skin_status_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Front &amp; Back · No custom skin"
+                android:textColor="@color/secondary_text"
+                android:textSize="@dimen/_10ssp"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/skin_status_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="No custom skin selected"
-            android:layout_marginBottom="@dimen/padding_medium" />
+        <!-- Right Column: Skin & Cape controls -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.3">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginBottom="@dimen/padding_medium">
-
-            <EditText
-                android:id="@+id/skin_username_input"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxWidth="280dp"
-                android:hint="Enter Minecraft username"
-                android:inputType="textNoSuggestions"
-                android:singleLine="true"
-                android:layout_marginEnd="@dimen/padding_medium" />
+                android:orientation="vertical">
 
-            <com.kdt.mcgui.MineButton
-                android:id="@+id/skin_fetch_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Fetch Skin" />
-        </LinearLayout>
+                <!-- SKIN CARD -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_mocha_card"
+                    android:padding="@dimen/padding_medium"
+                    android:layout_marginBottom="@dimen/padding_medium">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="@dimen/padding_medium">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SKIN"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="@dimen/_10ssp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="6dp" />
 
-            <com.kdt.mcgui.MineButton
-                android:id="@+id/skin_select_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Select Skin PNG"
-                android:layout_marginEnd="@dimen/padding_medium" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="8dp">
 
-            <com.kdt.mcgui.MineButton
-                android:id="@+id/skin_remove_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Remove Skin" />
-        </LinearLayout>
+                        <com.kdt.mcgui.MineButton
+                            android:id="@+id/skin_select_button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Choose skin PNG"
+                            android:layout_marginEnd="6dp" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+                        <com.kdt.mcgui.MineButton
+                            android:id="@+id/skin_remove_button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Remove" />
+                    </LinearLayout>
 
-            <com.kdt.mcgui.MineButton
-                android:id="@+id/cape_select_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Select Cape PNG"
-                android:layout_marginEnd="@dimen/padding_medium" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
 
-            <com.kdt.mcgui.MineButton
-                android:id="@+id/cape_remove_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Remove Cape" />
-        </LinearLayout>
+                        <EditText
+                            android:id="@+id/skin_username_input"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Fetch by username"
+                            android:textColor="@color/primary_text"
+                            android:textColorHint="@color/secondary_text"
+                            android:inputType="textNoSuggestions"
+                            android:singleLine="true"
+                            android:layout_marginEnd="6dp" />
 
+                        <com.kdt.mcgui.MineButton
+                            android:id="@+id/skin_fetch_button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Fetch" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- CAPE CARD -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_mocha_card"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CAPE"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="@dimen/_10ssp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="6dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/cape_preview_image"
+                            android:layout_width="48dp"
+                            android:layout_height="64dp"
+                            android:scaleType="fitCenter"
+                            android:background="@drawable/background_line"
+                            android:padding="4dp"
+                            android:contentDescription="Cape preview"
+                            android:layout_marginEnd="8dp" />
+
+                        <com.kdt.mcgui.MineButton
+                            android:id="@+id/cape_select_button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Choose cape PNG"
+                            android:layout_marginEnd="6dp" />
+
+                        <com.kdt.mcgui.MineButton
+                            android:id="@+id/cape_remove_button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Remove" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

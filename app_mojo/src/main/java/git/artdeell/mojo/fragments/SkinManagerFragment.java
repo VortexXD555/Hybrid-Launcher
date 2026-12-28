@@ -37,6 +37,7 @@ public class SkinManagerFragment extends Fragment {
     public static final String TAG = "SkinManagerFragment";
 
     private ImageView mPreviewImage;
+    private ImageView mBackPreviewImage;
     private ImageView mCapePreviewImage;
     private TextView mStatusText;
     private EditText mUsernameInput;
@@ -64,6 +65,7 @@ public class SkinManagerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mPreviewImage = view.findViewById(R.id.skin_preview_image);
+        mBackPreviewImage = view.findViewById(R.id.skin_back_preview_image);
         mCapePreviewImage = view.findViewById(R.id.cape_preview_image);
         mStatusText = view.findViewById(R.id.skin_status_text);
         mUsernameInput = view.findViewById(R.id.skin_username_input);
@@ -163,11 +165,17 @@ public class SkinManagerFragment extends Fragment {
             Bitmap bitmap = BitmapFactory.decodeFile(mSkinFile.getAbsolutePath());
             if (bitmap != null) {
                 mPreviewImage.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderFrontBody(bitmap));
+                if (mBackPreviewImage != null) {
+                    mBackPreviewImage.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderBackBody(bitmap));
+                }
                 hasSkin = true;
             }
         }
         if (!hasSkin) {
             mPreviewImage.setImageDrawable(null);
+            if (mBackPreviewImage != null) {
+                mBackPreviewImage.setImageDrawable(null);
+            }
         }
         mRemoveButton.setEnabled(hasSkin);
 
