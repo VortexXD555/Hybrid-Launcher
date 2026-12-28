@@ -160,6 +160,23 @@ public class ModrinthApi implements ModpackApi{
 
     private LoaderInstaller installMrpack(File mrpackFile, File instanceDestination) throws IOException {
         try (ZipFile modpackZipFile = new ZipFile(mrpackFile)){
+            if (modpackZipFile.getEntry("modrinth.index.json") == null) {
+                File targetDir;
+                if (modpackZipFile.getEntry("pack.mcmeta") != null) {
+                    targetDir = new File(instanceDestination, "resourcepacks");
+                } else if (modpackZipFile.getEntry("shaders/") != null || modpackZipFile.getEntry("shaders/composite.fsh") != null) {
+                    targetDir = new File(instanceDestination, "shaderpacks");
+                } else {
+                    targetDir = new File(instanceDestination, "mods");
+                }
+                if (!targetDir.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    targetDir.mkdirs();
+                }
+                File targetFile = new File(targetDir, mrpackFile.getName());
+                FileUtils.copyFile(mrpackFile, targetFile);
+                return null;
+            }
             ModrinthIndex modrinthIndex = Tools.GLOBAL_GSON.fromJson(
                     Tools.read(ZipUtils.getEntryStream(modpackZipFile, "modrinth.index.json")),
                     ModrinthIndex.class);
