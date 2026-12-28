@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="@dimen/padding_heavy">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Skin Manager"
+        android:textSize="@dimen/_16ssp"
+        android:textStyle="bold"
+        android:layout_marginBottom="@dimen/padding_medium" />
+
+    <ImageView
+        android:id="@+id/skin_preview_image"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:scaleType="fitCenter"
+        android:background="@drawable/background_line"
+        android:padding="@dimen/padding_medium"
+        android:contentDescription="Skin preview"
+        android:layout_marginBottom="@dimen/padding_medium" />
+
+    <TextView
+        android:id="@+id/skin_status_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No custom skin selected"
+        android:layout_marginBottom="@dimen/padding_large" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/skin_select_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Select Skin PNG"
+            android:layout_marginEnd="@dimen/padding_medium" />
+
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/skin_remove_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Remove" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -9,10 +9,12 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -213,6 +215,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
         // setup the view behavior
         dialog.setOnShowListener(dialogInterface -> {
+            Spinner mProjectTypeSpinner = dialog.findViewById(R.id.search_mod_project_type_spinner);
             TextView mSelectedVersion = dialog.findViewById(R.id.search_mod_selected_mc_version_textview);
             Button mSelectVersionButton = dialog.findViewById(R.id.search_mod_mc_version_button);
             Button mApplyButton = dialog.findViewById(R.id.search_mod_apply_filters);
@@ -220,6 +223,20 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             assert mSelectVersionButton != null;
             assert mSelectedVersion != null;
             assert mApplyButton != null;
+
+            String[] typeLabels = {"Modpacks", "Mods", "Resource Packs", "Shaders"};
+            String[] typeValues = {"modpack", "mod", "resourcepack", "shader"};
+            if (mProjectTypeSpinner != null) {
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, typeLabels);
+                mProjectTypeSpinner.setAdapter(adapter);
+                String currentType = mSearchFilters.projectType != null ? mSearchFilters.projectType : (mSearchFilters.isModpack ? "modpack" : "mod");
+                for (int i = 0; i < typeValues.length; i++) {
+                    if (typeValues[i].equals(currentType)) {
+                        mProjectTypeSpinner.setSelection(i);
+                        break;
+                    }
+                }
+            }
 
             // Setup the expendable list behavior
             mSelectVersionButton.setOnClickListener(v -> VersionSelectorDialog.open(v.getContext(), true, (id, snapshot)-> mSelectedVersion.setText(id)));
@@ -229,6 +246,11 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
             // Apply the new settings
             mApplyButton.setOnClickListener(v -> {
+                if (mProjectTypeSpinner != null) {
+                    String selectedType = typeValues[mProjectTypeSpinner.getSelectedItemPosition()];
+                    mSearchFilters.projectType = selectedType;
+                    mSearchFilters.isModpack = "modpack".equals(selectedType);
+                }
                 mSearchFilters.mcVersion = mSelectedVersion.getText().toString();
                 searchMods(mSearchEditText.getText().toString());
                 dialogInterface.dismiss();

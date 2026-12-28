@@ -13,11 +13,24 @@
 
         android:dropDownWidth="@dimen/_250sdp"
         android:dropDownVerticalOffset="@dimen/_52sdp"
-        android:paddingEnd="@dimen/_52sdp"
+        android:paddingEnd="@dimen/_104sdp"
 
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="RtlSymmetry" />
-    <!-- Ignore because it's  done to fit the ImageButton within spinner background -->
+    <!-- Ignore because it's done to fit the ImageButtons within spinner background -->
+
+    <ImageButton
+        android:id="@+id/skin_head_button"
+        android:layout_width="@dimen/_52sdp"
+        android:layout_height="@dimen/_52sdp"
+        android:background="?attr/selectableItemBackground"
+        android:src="@mipmap/ic_launcher"
+        android:scaleType="fitCenter"
+        android:padding="@dimen/_8sdp"
+        android:contentDescription="Skin Manager"
+
+        app:layout_constraintEnd_toStartOf="@id/setting_button"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
         android:id="@+id/setting_button"
