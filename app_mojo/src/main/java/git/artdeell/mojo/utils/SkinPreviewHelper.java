@@ -48,6 +48,46 @@ public final class SkinPreviewHelper {
         return out;
     }
 
+    /**
+     * Assembles a crisp standing back-body character preview from a standard 64x64 or 64x32 Minecraft skin PNG.
+     */
+    public static Bitmap renderBackBody(Bitmap skin) {
+        if (skin == null || skin.getWidth() < 64 || skin.getHeight() < 32) {
+            return skin;
+        }
+        boolean isModern = skin.getHeight() >= 64;
+        int scale = 8;
+        Bitmap out = Bitmap.createBitmap(16 * scale, 32 * scale, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        Paint paint = new Paint();
+        paint.setFilterBitmap(false);
+        paint.setAntiAlias(false);
+
+        // Head back (24,8 -> 32,16)
+        drawPart(canvas, skin, paint, 24, 8, 8, 8, 4, 0, scale);
+        // Hat back overlay (56,8 -> 64,16)
+        drawPart(canvas, skin, paint, 56, 8, 8, 8, 4, 0, scale);
+        // Torso back (32,20 -> 40,32)
+        drawPart(canvas, skin, paint, 32, 20, 8, 12, 4, 8, scale);
+        // Left arm back on viewer's left
+        if (isModern) {
+            drawPart(canvas, skin, paint, 44, 52, 4, 12, 0, 8, scale);
+        } else {
+            drawPart(canvas, skin, paint, 52, 20, 4, 12, 0, 8, scale);
+        }
+        // Right arm back on viewer's right (52,20 -> 56,32)
+        drawPart(canvas, skin, paint, 52, 20, 4, 12, 12, 8, scale);
+        // Left leg back on viewer's left
+        if (isModern) {
+            drawPart(canvas, skin, paint, 28, 52, 4, 12, 4, 20, scale);
+        } else {
+            drawPart(canvas, skin, paint, 12, 20, 4, 12, 4, 20, scale);
+        }
+        // Right leg back on viewer's right (12,20 -> 16,32)
+        drawPart(canvas, skin, paint, 12, 20, 4, 12, 8, 20, scale);
+        return out;
+    }
+
     private static void drawPart(Canvas canvas, Bitmap skin, Paint paint,
                                  int srcX, int srcY, int w, int h,
                                  int dstX, int dstY, int scale) {
