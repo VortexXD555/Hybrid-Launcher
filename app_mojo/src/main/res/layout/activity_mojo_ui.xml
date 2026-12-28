@@ -24,7 +24,7 @@
         android:layout_width="@dimen/_52sdp"
         android:layout_height="@dimen/_52sdp"
         android:background="?attr/selectableItemBackground"
-        android:src="@mipmap/ic_launcher"
+        android:src="@drawable/ic_mojo_full"
         android:scaleType="fitCenter"
         android:padding="@dimen/_8sdp"
         android:contentDescription="Skin Manager"

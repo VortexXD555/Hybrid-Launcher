@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- App name part -->
-    <string name="app_short_name">MJLauncher</string>
+    <string name="app_short_name">Hybrid Launcher</string>
 
     <!-- Action bar part -->
 
@@ -551,7 +551,7 @@
     <string name="pref_blocklist_disable_title">सर्वर ब्लॉकलिस्ट अक्षम करें</string>
     <string name="pref_blocklist_disable_description">MC सर्वर ब्लॉकलिस्ट को लोड होने से रोकें। इससे आप ब्लॉक किए गए सर्वर (जैसे 6b6t.org) पर खेल सकते हैं</string>
     <string name="driver_default_name">Built-in ड्राइवर</string>
-    <string name="driver_default_extra_name">MJLauncher</string>
+    <string name="driver_default_extra_name">Hybrid Launcher</string>
     <string name="driver_config_title">इंस्टॉल किए गए ड्राइवर</string>
     <string name="driver_config_pref_title">Vulkan ड्राइवर</string>
     <string name="driver_config_pref_subtitle">इंस्टॉल किए गए AdrenoTools Vulkan ड्राइवर प्रबंधित करें और नए इंस्टॉल करें</string>
