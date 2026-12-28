@@ -116,4 +116,53 @@ public final class SkinPreviewHelper {
         Rect dst = new Rect(dstX * scale, dstY * scale, (dstX + w) * scale, (dstY + h) * scale);
         canvas.drawBitmap(skin, src, dst, paint);
     }
+
+    /**
+     * Generates resourcepacks/HybridSkin.zip in the given game directory so the local skin
+     * replaces Steve/Alex textures across Minecraft versions.
+     */
+    public static void generateSkinResourcePack(File skinFile, File gameDir) {
+        if (skinFile == null || !skinFile.exists() || gameDir == null) return;
+        File packsDir = new File(gameDir, "resourcepacks");
+        if (!packsDir.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            packsDir.mkdirs();
+        }
+        File outZip = new File(packsDir, "HybridSkin.zip");
+        byte[] skinBytes = readAllBytes(skinFile);
+        if (skinBytes == null) return;
+        String meta = "{\"pack\":{\"pack_format\":3,\"description\":\"Hybrid Launcher Custom Skin\"}}";
+        String[] paths = {
+                "assets/minecraft/textures/entity/steve.png",
+                "assets/minecraft/textures/entity/alex.png",
+                "assets/minecraft/textures/entity/player/wide/steve.png",
+                "assets/minecraft/textures/entity/player/slim/alex.png"
+        };
+        try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(outZip))) {
+            zos.putNextEntry(new ZipEntry("pack.mcmeta"));
+            zos.write(meta.getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+            for (String path : paths) {
+                zos.putNextEntry(new ZipEntry(path));
+                zos.write(skinBytes);
+                zos.closeEntry();
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private static byte[] readAllBytes(File file) {
+        byte[] buf = new byte[(int) file.length()];
+        try (FileInputStream fis = new FileInputStream(file)) {
+            int offset = 0;
+            while (offset < buf.length) {
+                int read = fis.read(buf, offset, buf.length - offset);
+                if (read < 0) break;
+                offset += read;
+            }
+            return buf;
+        } catch (IOException e) {
+            return null;
+        }
+    }
 }

@@ -144,10 +144,23 @@ public class SkinManagerFragment extends Fragment {
             if (in == null) return;
             IOUtils.copy(in, out);
             out.flush();
+            if (targetFile == mSkinFile) {
+                syncSkinResourcePack();
+            }
             Toast.makeText(context, label + " saved", Toast.LENGTH_SHORT).show();
             refreshPreview();
         } catch (IOException e) {
             Toast.makeText(context, "Failed to save " + label.toLowerCase(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void syncSkinResourcePack() {
+        try {
+            git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+            if (instance != null && instance.getGameDirectory() != null) {
+                git.artdeell.mojo.utils.SkinPreviewHelper.generateSkinResourcePack(mSkinFile, instance.getGameDirectory());
+            }
+        } catch (Exception ignored) {
         }
     }
 
