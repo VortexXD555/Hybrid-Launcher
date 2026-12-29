@@ -68,6 +68,14 @@ public final class HybridUI {
         }
 
         private void speak(Activity a) {
+            // Intro voice setting (Settings -> Appearance): default on.
+            try {
+                if (git.artdeell.mojo.prefs.LauncherPreferences.DEFAULT_PREF != null
+                        && !git.artdeell.mojo.prefs.LauncherPreferences.DEFAULT_PREF.getBoolean("introVoiceEnabled", true)) {
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
             try {
                 tts = new TextToSpeech(a.getApplicationContext(), status -> {
                     if (status != TextToSpeech.SUCCESS || tts == null || spoke) return;

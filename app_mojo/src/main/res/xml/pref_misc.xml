@@ -76,6 +76,11 @@
             android:summary="Disable non-essential animations"
             android:title="Reduce motion" />
         <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="introVoiceEnabled"
+            android:summary="Speak the welcome message when the launcher starts"
+            android:title="Intro voice" />
+        <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="voiceGuideEnabled"
             android:summary="Speak a short name/description when you tap a tab, page, or main button"
