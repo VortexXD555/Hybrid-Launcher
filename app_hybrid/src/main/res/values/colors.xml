@@ -1,35 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="control_button_color">#4C654735</color>
-    <color name="control_button_pressed_color">#80120D0A</color>
+    <color name="control_button_color">#4C9333EA</color>
+    <color name="control_button_pressed_color">#80170A2B</color>
 
-    <color name="minebutton_color">#A77B59</color>
-    <color name="minebutton_secondary">#654735</color>
-    <color name="background_app">#120D0A</color>
-    <color name="background_secondary">#211711</color>
-    <color name="background_card">#302117</color>
-    <color name="divider">#493326</color>
-    <color name="background_overlay">#493326</color>
-    <color name="background_status_bar">#211711</color>
-    <color name="background_bottom_bar">#211711</color>
-    <color name="icon_outline_color">#F4E8D9</color>
+    <color name="minebutton_color">#9333EA</color>
+    <color name="minebutton_secondary">#4A1D6E</color>
+    <color name="background_app">#0B0E16</color>
+    <color name="background_secondary">#121624</color>
+    <color name="background_card">#1A2133</color>
+    <color name="divider">#39415A</color>
+    <color name="background_overlay">#1E2536</color>
+    <color name="background_status_bar">#121624</color>
+    <color name="background_bottom_bar">#121624</color>
+    <color name="icon_outline_color">#E6E9F4</color>
 
-    <color name="primary_text">#F4E8D9</color>
-    <color name="secondary_text">#B99A7D</color>
+    <color name="primary_text">#E6E9F4</color>
+    <color name="secondary_text">#A7B0C4</color>
 
-    <color name="mocha_accent_primary">#A77B59</color>
-    <color name="mocha_accent_secondary">#805B43</color>
-    <color name="mocha_button">#654735</color>
-    <color name="mocha_border">#493326</color>
-    <color name="mocha_highlight">#C58D62</color>
-
-    <!-- Midnight theme -->
-    <color name="midnight_background">#0B0F17</color>
-    <color name="midnight_surface">#121926</color>
-    <color name="midnight_card">#1B2536</color>
-    <color name="midnight_text_primary">#E6EDF7</color>
-    <color name="midnight_text_secondary">#9FB0C9</color>
-    <color name="midnight_accent">#5B8DEF</color>
+    <color name="mocha_accent_primary">#9333EA</color>
+    <color name="mocha_accent_secondary">#EC4899</color>
+    <color name="mocha_button">#4A1D6E</color>
+    <color name="mocha_border">#39415A</color>
+    <color name="mocha_highlight">#E9B8FF</color>
 
     <!-- Home screen redesign palette: dark navy + purple/pink (home_violet = purple, home_teal = pink) -->
     <color name="home_bg">#070B16</color>
@@ -40,14 +32,6 @@
     <color name="home_text_dim">#93A4C4</color>
     <color name="home_violet">#9333EA</color>
     <color name="home_teal">#EC4899</color>
-
-    <!-- Ember theme -->
-    <color name="ember_background">#160B08</color>
-    <color name="ember_surface">#241210</color>
-    <color name="ember_card">#331B14</color>
-    <color name="ember_text_primary">#F9E8D8</color>
-    <color name="ember_text_secondary">#C9A189</color>
-    <color name="ember_accent">#E07A45</color>
 
     <!-- Hybrid Launcher default "Aurora" Material 3 palette: purple accent, pink secondary -->
     <color name="hybrid_bg">#0B0E16</color>

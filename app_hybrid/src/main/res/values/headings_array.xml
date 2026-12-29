@@ -37,15 +37,5 @@
         <item>bmclapi</item>
     </string-array>
 
-    <string-array name="launcher_theme_names">
-        <item>Mocha Dusk</item>
-        <item>Midnight Slate</item>
-        <item>Ember Glow</item>
-    </string-array>
-    <string-array name="launcher_theme_values">
-        <item>mocha</item>
-        <item>midnight</item>
-        <item>ember</item>
-    </string-array>
 
 </resources>

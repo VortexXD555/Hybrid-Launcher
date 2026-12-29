@@ -108,7 +108,7 @@ public final class HybridUI {
         protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             if (w == 0 || h == 0) return;
-            c.drawColor(0xFF120D0A);
+            c.drawColor(0xFF0B0E16);
             float cell = Math.min(w, h) / 13f;
             float left = w / 2f - cell * 2.5f, top = h / 2f - cell * 4.6f;
             int i = 0;
@@ -119,16 +119,16 @@ public final class HybridUI {
                     float e = 1f - (1f - k) * (1f - k) * (1f - k);
                     float x = left + col * cell, y = top + r * cell - (1f - e) * h * .6f;
                     p.setAlpha(255);
-                    p.setColor(col < 2 ? 0xFFA77B59 : col > 2 ? 0xFFC58D62 : 0xFF805B43);
+                    p.setColor(col < 2 ? 0xFF9333EA : col > 2 ? 0xFFEC4899 : 0xFF7E22CE);
                     c.drawRect(x + 2, y + 2, x + cell - 2, y + cell - 2, p);
-                    p.setColor(0x40F4E8D9);
+                    p.setColor(0x40E6E9F4);
                     c.drawRect(x + 2, y + 2, x + cell - 2, y + cell * .2f, p);
                 }
             }
 
             float titleK = Math.max(0f, Math.min(1f, (t - .35f) / .25f));
             float titleY = top + cell * 6.4f + (1f - titleK) * cell * .8f;
-            p.setColor(0xFFF4E8D9);
+            p.setColor(0xFFE6E9F4);
             p.setAlpha((int) (255 * titleK));
             p.setTextAlign(Paint.Align.CENTER);
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
@@ -138,7 +138,7 @@ public final class HybridUI {
             try { p.setLetterSpacing(0f); } catch (Throwable ignored) {}
 
             float subK = Math.max(0f, Math.min(1f, (t - .5f) / .25f));
-            p.setColor(0xFFB99A7D);
+            p.setColor(0xFFA7B0C4);
             p.setAlpha((int) (255 * subK));
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
             p.setTextSize(cell * .52f);
@@ -150,7 +150,7 @@ public final class HybridUI {
             float barX = (w - barW) / 2f;
             float barY = titleY + cell * 1.7f;
             p.setAlpha(255);
-            p.setColor(0xFF493326);
+            p.setColor(0xFF39415A);
             c.drawRoundRect(new RectF(barX, barY, barX + barW, barY + barH), barH / 2f, barH / 2f, p);
             float fill = barW * Math.max(0f, Math.min(1f, t));
             if (fill > 1f) {
