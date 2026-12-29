@@ -184,6 +184,11 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         onAttachedToWindow();
     }
 
+    /** Runs the same action as selecting "Add account" in the drop-down. */
+    public void openAddAccount() {
+        createAccount();
+    }
+
     private void createAccount() {
         setSelection(0);
         dismissPopup();

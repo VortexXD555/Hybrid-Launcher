@@ -345,11 +345,11 @@ public class LauncherActivity extends BaseActivity {
                     null
             ));
         }
-        // Account manager button: opens the account list that the hidden spinner owns.
+        // Account manager button: runs the same "Add account" action as the hidden spinner.
         ImageButton accountManagerButton = findViewById(R.id.account_manager_button);
         com.kdt.mcgui.AccountSpinner accountSpinner = findViewById(R.id.account_spinner);
         if (accountManagerButton != null && accountSpinner != null) {
-            accountManagerButton.setOnClickListener(v -> accountSpinner.performClick());
+            accountManagerButton.setOnClickListener(v -> accountSpinner.openAddAccount());
         }
         ImageButton skinHeadButton = findViewById(R.id.skin_head_button);
         if (skinHeadButton != null) {
