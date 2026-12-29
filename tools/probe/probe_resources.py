@@ -152,6 +152,23 @@ for f in ROOT.rglob("*"):
         fail(f"stale reference '{m.group(0)}' in {rel(f)}")
         break
 
+# ---------- 5b. upstream download URLs and Jitpack coordinates must keep the upstream org ----------
+# A brand rename must never rewrite external artifact hosts: the lwjgl/JRE downloads and the
+# alsoft Jitpack dependency live under the MojoLauncher org, and renaming them breaks the build.
+UPSTREAM_BAD = re.compile(r'github\.com/HybridLauncher/|com\.github\.HybridLauncher[:.]|jitpack\.io/com/github/HybridLauncher/')
+for f in ROOT.rglob("*"):
+    if not f.is_file() or ".git" in f.parts or f.suffix in (".jks", ".jar", ".aar", ".png", ".webp", ".so", ".ogg", ".jpg", ".zip"):
+        continue
+    if "tools/probe" in rel(f) or ".github" in rel(f):
+        continue
+    try:
+        text = f.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        continue
+    m = UPSTREAM_BAD.search(text)
+    if m:
+        fail(f"upstream URL/coordinate rewritten to HybridLauncher org ('{m.group(0)}') in {rel(f)}")
+
 # ---------- 6. Java imports of app classes must resolve (catches broken package renames) ----------
 app_classes = set()
 for jf in JAVA.rglob("*.java"):
