@@ -10,14 +10,45 @@ import git.artdeell.mojo.utils.*;
 
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_IGNORE_NOTCH;
 
+import git.artdeell.mojo.prefs.LauncherPreferences;
+
 import git.artdeell.mojo.utils.LocaleUtils;
 
 public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleUtils.setLocale(newBase));
+        Context ctx = LocaleUtils.setLocale(newBase);
+        int themeRes = themeResourceFor(ctx);
+        if (themeRes != 0) {
+            ctx = new android.view.ContextThemeWrapper(ctx, themeRes);
+        }
+        super.attachBaseContext(ctx);
     }
+
+    private static int themeResourceFor(Context ctx) {
+        try {
+            String value = null;
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                value = LauncherPreferences.DEFAULT_PREF.getString("launcherTheme", "mocha");
+            }
+            if (value == null) {
+                value = android.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
+                        .getString("launcherTheme", "mocha");
+            }
+            if ("midnight".equals(value)) return R.style.MojoLauncher_Midnight;
+            if ("ember".equals(value)) return R.style.MojoLauncher_Ember;
+        } catch (Throwable ignored) {
+        }
+        return 0;
+    }
+
+    private final SharedPreferences.OnSharedPreferenceChangeListener mThemeChangeListener =
+            (prefs, key) -> {
+                if ("launcherTheme".equals(key) && !isFinishing()) {
+                    recreate();
+                }
+            };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +56,17 @@ public abstract class BaseActivity extends AppCompatActivity {
         LocaleUtils.setLocale(this);
         Tools.setInsetsMode(this, setFullscreen(), shouldIgnoreNotch());
         Tools.getDisplayMetrics(this);
+        if (LauncherPreferences.DEFAULT_PREF != null) {
+            LauncherPreferences.DEFAULT_PREF.registerOnSharedPreferenceChangeListener(mThemeChangeListener);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (LauncherPreferences.DEFAULT_PREF != null) {
+            LauncherPreferences.DEFAULT_PREF.unregisterOnSharedPreferenceChangeListener(mThemeChangeListener);
+        }
+        super.onDestroy();
     }
 
     /** @return Whether the activity should be set as a fullscreen one */

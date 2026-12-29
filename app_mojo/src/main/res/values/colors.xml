@@ -22,4 +22,30 @@
     <color name="mocha_button">#654735</color>
     <color name="mocha_border">#493326</color>
     <color name="mocha_highlight">#C58D62</color>
+
+    <!-- Midnight theme -->
+    <color name="midnight_background">#0B0F17</color>
+    <color name="midnight_surface">#121926</color>
+    <color name="midnight_card">#1B2536</color>
+    <color name="midnight_text_primary">#E6EDF7</color>
+    <color name="midnight_text_secondary">#9FB0C9</color>
+    <color name="midnight_accent">#5B8DEF</color>
+
+    <!-- Home screen redesign palette: dark navy + violet/teal -->
+    <color name="home_bg">#070B16</color>
+    <color name="home_surface">#0D1526</color>
+    <color name="home_card">#131E33</color>
+    <color name="home_card_stroke">#26324D</color>
+    <color name="home_text">#EEF2FB</color>
+    <color name="home_text_dim">#93A4C4</color>
+    <color name="home_violet">#7C5CFF</color>
+    <color name="home_teal">#2DD4BF</color>
+
+    <!-- Ember theme -->
+    <color name="ember_background">#160B08</color>
+    <color name="ember_surface">#241210</color>
+    <color name="ember_card">#331B14</color>
+    <color name="ember_text_primary">#F9E8D8</color>
+    <color name="ember_text_secondary">#C9A189</color>
+    <color name="ember_accent">#E07A45</color>
 </resources>

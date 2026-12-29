@@ -29,9 +29,15 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
 
 public class ModrinthApi implements ModpackApi{
     private final ApiHandler mApiHandler;
@@ -61,8 +67,21 @@ public class ModrinthApi implements ModpackApi{
                 ? searchFilters.projectType
                 : (searchFilters.isModpack ? "modpack" : "mod");
         facetString.append(String.format("[\"project_type:%s\"]", projectType));
-        if(searchFilters.mcVersion != null && !searchFilters.mcVersion.isEmpty())
-            facetString.append(String.format(",[\"versions:%s\"]", searchFilters.mcVersion));
+        String mcVersion = searchFilters.mcVersion;
+        if(mcVersion == null || mcVersion.isEmpty()) {
+            // Default to the selected instance's Minecraft version so downloads
+            // actually load in the game the user is about to play.
+            mcVersion = deriveSelectedMcVersion();
+        }
+        if(mcVersion != null && !mcVersion.isEmpty())
+            facetString.append(String.format(",[\"versions:%s\"]", mcVersion));
+        String loader = searchFilters.loader;
+        if((loader == null || loader.isEmpty())
+                && ("mod".equals(projectType) || "modpack".equals(projectType))) {
+            loader = deriveSelectedLoader();
+        }
+        if(loader != null && !loader.isEmpty())
+            facetString.append(String.format(",[\"categories:%s\"]", loader));
         facetString.append("]");
         params.put("facets", facetString.toString());
         params.put("query", searchFilters.name);
@@ -110,16 +129,53 @@ public class ModrinthApi implements ModpackApi{
             JsonObject version = response.get(i).getAsJsonObject();
             names[i] = version.get("name").getAsString();
             mcNames[i] = version.get("game_versions").getAsJsonArray().get(0).getAsString();
-            urls[i] = version.get("files").getAsJsonArray().get(0).getAsJsonObject().get("url").getAsString();
+            // Prefer the primary file (some versions ship an extra source file first)
+            JsonArray files = version.getAsJsonArray("files");
+            JsonObject file = files != null && files.size() > 0 ? files.get(0).getAsJsonObject() : null;
+            if (files != null) {
+                for (int f = 0; f < files.size(); f++) {
+                    JsonObject candidate = files.get(f).getAsJsonObject();
+                    if (candidate.has("primary") && candidate.get("primary").getAsBoolean()) {
+                        file = candidate;
+                        break;
+                    }
+                }
+            }
+            urls[i] = file != null && file.has("url") ? file.get("url").getAsString() : "";
             // Assume there may not be hashes, in case the API changes
-            JsonObject hashesMap = version.getAsJsonArray("files").get(0).getAsJsonObject()
-                    .get("hashes").getAsJsonObject();
+            JsonObject hashesMap = (file != null && file.has("hashes")) ? file.getAsJsonObject("hashes") : null;
             if(hashesMap == null || hashesMap.get("sha1") == null){
                 hashes[i] = null;
                 continue;
             }
 
             hashes[i] = hashesMap.get("sha1").getAsString();
+        }
+
+        // Put versions for the selected instance's Minecraft version first.
+        String wantedVersion = deriveSelectedMcVersion();
+        if (wantedVersion != null) {
+            String[] names2 = new String[names.length];
+            String[] mcNames2 = new String[mcNames.length];
+            String[] urls2 = new String[urls.length];
+            String[] hashes2 = new String[hashes.length];
+            int idx = 0;
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = 0; i < names.length; i++) {
+                    boolean match = wantedVersion.equals(mcNames[i]);
+                    if ((pass == 0) == match) {
+                        names2[idx] = names[i];
+                        mcNames2[idx] = mcNames[i];
+                        urls2[idx] = urls[i];
+                        hashes2[idx] = hashes[i];
+                        idx++;
+                    }
+                }
+            }
+            names = names2;
+            mcNames = mcNames2;
+            urls = urls2;
+            hashes = hashes2;
         }
 
         return new ModDetail(item, names, mcNames, urls, hashes);
@@ -158,22 +214,117 @@ public class ModrinthApi implements ModpackApi{
         return null;
     }
 
+    private static String deriveSelectedMcVersion() {
+        try {
+            Instance instance = Instances.loadSelectedInstance();
+            if (instance == null || instance.versionId == null) return null;
+            String v = instance.versionId.trim();
+            if (v.equals("latest_release") || v.equals("latest_snapshot")) return null;
+            if (v.matches("\\d+\\.\\d+(\\.\\d+)?.*")) {
+                return v.split("[^0-9.]")[0];
+            }
+            int idx = v.lastIndexOf('-');
+            if (idx >= 0) {
+                String tail = v.substring(idx + 1);
+                if (tail.matches("\\d+\\.\\d+(\\.\\d+)?")) return tail;
+            }
+            return null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static String deriveSelectedLoader() {
+        try {
+            Instance instance = Instances.loadSelectedInstance();
+            if (instance == null || instance.versionId == null) return null;
+            String v = instance.versionId.toLowerCase(Locale.ROOT);
+            if (v.contains("neoforge")) return "neoforge";
+            if (v.contains("fabric")) return "fabric";
+            if (v.contains("quilt")) return "quilt";
+            if (v.contains("forge")) return "forge";
+            return null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     private LoaderInstaller installMrpack(File mrpackFile, File instanceDestination) throws IOException {
         try (ZipFile modpackZipFile = new ZipFile(mrpackFile)){
             if (modpackZipFile.getEntry("modrinth.index.json") == null) {
+                // Single-file content (mod / resource pack / shader): scan the zip to
+                // classify it, then install with the extension Minecraft actually loads
+                // (.jar for mods, .zip for packs/shaders -- never a temp extension).
+                boolean hasPackMcmeta = false;
+                boolean hasShaders = false;
+                boolean isModJar = false;
+                boolean isWorld = false;
+                String worldPrefix = null;
+                Enumeration<? extends ZipEntry> entries = modpackZipFile.entries();
+                while (entries.hasMoreElements()) {
+                    String entryName = entries.nextElement().getName();
+                    if (entryName.equals("level.dat")) {
+                        isWorld = true;
+                        worldPrefix = "";
+                    } else if (entryName.endsWith("/level.dat")) {
+                        isWorld = true;
+                        worldPrefix = entryName.substring(0, entryName.indexOf('/') + 1);
+                    }
+                    if (entryName.equals("pack.mcmeta")) {
+                        hasPackMcmeta = true;
+                    } else if (entryName.startsWith("shaders/")) {
+                        hasShaders = true;
+                    } else if (entryName.equals("fabric.mod.json")
+                            || entryName.equals("quilt.mod.json")
+                            || entryName.equals("META-INF/mods.toml")
+                            || entryName.equals("mcmod.info")) {
+                        isModJar = true;
+                    }
+                }
+                if (isWorld) {
+                    File savesDir = new File(instanceDestination, "saves");
+                    if (!savesDir.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        savesDir.mkdirs();
+                    }
+                    String worldName;
+                    if (worldPrefix == null || worldPrefix.isEmpty()) {
+                        String base = mrpackFile.getName();
+                        int dot = base.lastIndexOf('.');
+                        if (dot > 0) base = base.substring(0, dot);
+                        worldName = FileUtils.escapeFileName(base);
+                        if (worldName.isEmpty()) worldName = "world";
+                    } else {
+                        worldName = worldPrefix.substring(0, worldPrefix.length() - 1);
+                    }
+                    File worldDir = new File(savesDir, worldName);
+                    ZipUtils.zipExtract(modpackZipFile, worldPrefix != null ? worldPrefix : "", worldDir);
+                    return null;
+                }
+                String lowerName = mrpackFile.getName().toLowerCase(Locale.ROOT);
                 File targetDir;
-                if (modpackZipFile.getEntry("pack.mcmeta") != null) {
-                    targetDir = new File(instanceDestination, "resourcepacks");
-                } else if (modpackZipFile.getEntry("shaders/") != null || modpackZipFile.getEntry("shaders/composite.fsh") != null) {
+                String ext;
+                if (hasShaders) {
                     targetDir = new File(instanceDestination, "shaderpacks");
-                } else {
+                    ext = "zip";
+                } else if (hasPackMcmeta) {
+                    targetDir = new File(instanceDestination, "resourcepacks");
+                    ext = "zip";
+                } else if (isModJar || lowerName.endsWith(".jar")) {
                     targetDir = new File(instanceDestination, "mods");
+                    ext = "jar";
+                } else {
+                    targetDir = new File(instanceDestination, "resourcepacks");
+                    ext = "zip";
                 }
                 if (!targetDir.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     targetDir.mkdirs();
                 }
-                File targetFile = new File(targetDir, mrpackFile.getName());
+                String baseName = mrpackFile.getName();
+                int dot = baseName.lastIndexOf('.');
+                if (dot > 0) baseName = baseName.substring(0, dot);
+                File targetFile = new File(targetDir, baseName + "." + ext);
                 org.apache.commons.io.FileUtils.copyFile(mrpackFile, targetFile);
                 return null;
             }

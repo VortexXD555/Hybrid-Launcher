@@ -45,6 +45,9 @@ import java.util.Map;
 import git.artdeell.mojo.R;
 
 public class GameRunner {
+    /** True while the game JVM is starting/running; used to block world backup/restore. */
+    public static volatile boolean sGameRunning = false;
+
     /**
      * Optimization mods based on Sodium can mitigate the render distance issue. Check if Sodium
      * or its derivative is currently installed to skip the render distance check.
@@ -240,6 +243,9 @@ public class GameRunner {
         Runtime runtime = MultiRTUtils.forceReread(pickRuntime(instance, requiredJavaVersion));
 
         // Pre-process specific files
+        // Install + auto-enable the custom-skin resource pack for this instance so the
+        // selected skin shows in-game without the user enabling anything manually.
+        git.artdeell.mojo.utils.SkinPreviewHelper.syncSkinForLaunch(gamedir, versionId);
         disableSplash(gamedir);
         List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);
 
@@ -331,6 +337,7 @@ public class GameRunner {
 
         String mainClass = versionInfo.mainClass;
 
+        sGameRunning = true;
         try {
             JavaRunner.nativeSetupExit(activity);
             JavaRunner.startJvm(runtime, javaArgList, launchClassPath, mainClass, launchArgs);
@@ -339,9 +346,11 @@ public class GameRunner {
                 builder.setMessage(e.toString(activity)).setPositiveButton(android.R.string.ok, (d, w)->{});
 
             if(LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator)) {
+                sGameRunning = false;
                 return;
             }
         }
+        sGameRunning = false;
 
         Tools.restartLauncherActivity(activity);
         Tools.fullyExit();
@@ -380,10 +389,15 @@ public class GameRunner {
 
     private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
         String injectorUrl = account.authType.injectorUrl;
+        boolean localSkinServer = false;
         if(injectorUrl == null) {
             injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
+            localSkinServer = injectorUrl != null;
         }
         if(injectorUrl == null) return;
+        if(localSkinServer) {
+            Logger.appendToLog("HybridSkinServer: injecting authlib-injector at " + injectorUrl);
+        }
         javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
     }
 

@@ -57,6 +57,9 @@ public class LauncherPreferences {
     public static boolean PREF_GYRO_INVERT_Y = false;
 
     public static boolean PREF_FORCE_VSYNC = false;
+    public static boolean PREF_INTRO_VOICE_ENABLED = true;
+    public static boolean PREF_REDUCE_MOTION = false;
+    public static String PREF_LAUNCHER_THEME = "mocha";
 
     public static boolean PREF_USE_ANGLE = false;
 
@@ -127,6 +130,9 @@ public class LauncherPreferences {
         PREF_ALSOFT_FORCE_OPENSL = DEFAULT_PREF.getBoolean("alsoftForceOpenSL", false);
         PREF_SHOW_MEMORY_WARNING_DIALOG = DEFAULT_PREF.getBoolean("showMemoryWarning", true);
         PREF_BUTTON_TRANSPARENCY = (short) DEFAULT_PREF.getInt("buttonTransparency", 100);
+        PREF_INTRO_VOICE_ENABLED = DEFAULT_PREF.getBoolean("introVoiceEnabled", true);
+        PREF_REDUCE_MOTION = DEFAULT_PREF.getBoolean("reduceMotion", false);
+        PREF_LAUNCHER_THEME = DEFAULT_PREF.getString("launcherTheme", "mocha");
         PREF_UBWC_WORKAROUND = DEFAULT_PREF.getBoolean("ubwcWorkaround", false);
         PREF_DISABLE_BLOCKLIST = DEFAULT_PREF.getBoolean("disableServerBlocklist", true);
         PREF_VULKAN_DRIVER = DEFAULT_PREF.getString("customVulkanDriver", null);

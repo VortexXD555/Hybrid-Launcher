@@ -159,6 +159,15 @@ public class LauncherActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mojo_ui);
+        boolean reduceMotion = false;
+        try {
+            reduceMotion = LauncherPreferences.DEFAULT_PREF != null
+                    && LauncherPreferences.DEFAULT_PREF.getBoolean("reduceMotion", false);
+        } catch (Throwable ignored) {
+        }
+        if (!reduceMotion) {
+            git.artdeell.mojo.utils.HybridUI.Intro.show(this);
+        }
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
 
         try {
