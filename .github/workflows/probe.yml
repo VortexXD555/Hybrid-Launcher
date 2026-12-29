@@ -28,8 +28,9 @@ jobs:
         run: python3 tools/probe/probe_resources.py
 
   screenshots:
-    # Boots an emulator, installs the debug build and captures every launcher screen
-    # that can be opened directly (see tools/probe/capture_screens.sh for coverage limits).
+    # Boots an emulator, installs the debug build, taps through the whole UI (tools/probe/explore_ui.py)
+    # and opens every declared activity, saving a screenshot of each screen reached.
+    # Coverage limits: see the header of tools/probe/explore_ui.py.
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
