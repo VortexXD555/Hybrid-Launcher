@@ -5,6 +5,16 @@
     <git.artdeell.mojo.prefs.BackButtonPreference />
 
     <PreferenceCategory android:title="@string/pref_screen_discord_title">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="discordPresenceEnabled"
+            android:summary="@string/discord_presence_summary"
+            android:title="@string/discord_presence_title" />
+        <androidx.preference.EditTextPreference
+            android:dialogTitle="@string/discord_app_id_title"
+            android:key="discordPresenceAppId"
+            android:summary="@string/discord_app_id_summary"
+            android:title="@string/discord_app_id_title" />
         <Preference
             android:key="discordLink"
             android:summary="https://discord.gg/mj37bZvh2"

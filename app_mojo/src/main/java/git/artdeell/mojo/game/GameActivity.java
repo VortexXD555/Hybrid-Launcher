@@ -53,6 +53,7 @@ import git.artdeell.mojo.BaseActivity;
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.game.renderer.GameRenderer;
 import git.artdeell.mojo.utils.GpuUtils;
+import git.artdeell.mojo.utils.DiscordPresence;
 import git.artdeell.mojo.utils.KeycodeUtils;
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
@@ -401,6 +402,14 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         ContextExecutor.setActivity(this);
         if(PREF_ENABLE_GYRO) mGyroControl.enable();
         PLATFORM.setHovered(true);
+        try {
+            git.artdeell.mojo.instances.Instance current = instance != null
+                    ? instance : git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+            DiscordPresence.updateForGame(this,
+                    current != null ? current.name : null,
+                    current != null ? current.versionId : null);
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -432,6 +441,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
+        DiscordPresence.clear(this);
         if (ScreenRecordService.isRecording) {
             stopService(ScreenRecordService.createStopIntent(this));
         }

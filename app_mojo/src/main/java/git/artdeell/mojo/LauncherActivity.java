@@ -48,6 +48,7 @@ import git.artdeell.mojo.services.ProgressServiceKeeper;
 import git.artdeell.mojo.tasks.mojson.MoJsonExtras;
 import git.artdeell.mojo.tasks.AsyncVersionList;
 import git.artdeell.mojo.tasks.mojson.MoJsonDownloader;
+import git.artdeell.mojo.utils.DiscordPresence;
 import git.artdeell.mojo.utils.NotificationUtils;
 
 public class LauncherActivity extends BaseActivity {
@@ -225,6 +226,7 @@ public class LauncherActivity extends BaseActivity {
         super.onResume();
         ContextExecutor.setActivity(this);
         applyMusicSettings();
+        DiscordPresence.updateForLauncher(this);
         InstanceInstaller.postInstallCheck(this);
     }
 
@@ -233,6 +235,8 @@ public class LauncherActivity extends BaseActivity {
         super.onPause();
         ContextExecutor.clearActivity();
         pauseMusic();
+        // Hand the profile card over to the game (or clear it in background)
+        DiscordPresence.clear(this);
     }
 
     @Override
