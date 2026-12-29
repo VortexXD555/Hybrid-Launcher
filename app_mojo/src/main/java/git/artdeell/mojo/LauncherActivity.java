@@ -236,7 +236,7 @@ public class LauncherActivity extends BaseActivity {
         ContextExecutor.clearActivity();
         pauseMusic();
         // Hand the profile card over to the game (or clear it in background)
-        DiscordPresence.clear(this);
+        DiscordPresence.clearNow(this);
     }
 
     @Override
@@ -247,6 +247,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        DiscordPresence.clearNow(this);
         super.onDestroy();
         releaseMusic();
         mProgressLayout.cleanUpObservers();

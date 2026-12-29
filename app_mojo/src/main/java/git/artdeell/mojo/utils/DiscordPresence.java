@@ -139,6 +139,45 @@ public final class DiscordPresence {
         pushIfNeeded(appId);
     }
 
+    /**
+     * Synchronous variant of {@link #clear(Context)} for onPause/onDestroy:
+     * sends the clear frame and disconnects on the calling thread so the
+     * presence is gone from Discord even if the process is killed right
+     * after (e.g. swiped away from recents).
+     */
+    public static void clearNow(Context context) {
+        if (context != null) sAppContext = context.getApplicationContext();
+        stopHeartbeat();
+        IDiscordRpcConnection connection;
+        synchronized (LOCK) {
+            sDesiredDetails = null;
+            sDesiredState = null;
+            sPushedSignature = null;
+            connection = sConnection;
+            sConnection = null;
+        }
+        if (connection != null) {
+            try {
+                JSONObject args = new JSONObject();
+                args.put("pid", Process.myPid());
+                args.put("activity", JSONObject.NULL);
+                JSONObject frame = new JSONObject();
+                frame.put("cmd", "SET_ACTIVITY");
+                frame.put("args", args);
+                frame.put("nonce", UUID.randomUUID().toString());
+                connection.sendFrame(frame.toString());
+            } catch (Exception ignored) {
+            }
+            try {
+                connection.disconnect();
+            } catch (Exception ignored) {
+            }
+        }
+        synchronized (LOCK) {
+            unbindLocked();
+        }
+    }
+
     /** Remove the presence card and drop the connection. */
     public static void clear(Context context) {
         if (context != null) sAppContext = context.getApplicationContext();

@@ -441,7 +441,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
-        DiscordPresence.clear(this);
+        DiscordPresence.clearNow(this);
         if (ScreenRecordService.isRecording) {
             stopService(ScreenRecordService.createStopIntent(this));
         }

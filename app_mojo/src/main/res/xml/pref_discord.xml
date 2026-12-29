@@ -6,7 +6,7 @@
 
     <PreferenceCategory android:title="@string/pref_screen_discord_title">
         <SwitchPreferenceCompat
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:key="discordPresenceEnabled"
             android:summary="@string/discord_presence_summary"
             android:title="@string/discord_presence_title" />
