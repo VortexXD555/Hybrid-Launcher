@@ -20,15 +20,6 @@
             android:summary="@string/mcl_setting_subtitle_javaargs"
             android:title="@string/mcl_setting_title_javaargs" />
 
-        <git.artdeell.mojo.prefs.CustomSeekBarPreference
-            android:key="allocation"
-            android:icon="@drawable/ic_px_ram"
-            android:summary="@string/mcl_memory_allocation_subtitle"
-            android:title="@string/mcl_memory_allocation"
-            app2:showSeekBarValue="true"
-            app2:min="@integer/memory_seekbar_min"
-            app2:seekBarIncrement="@integer/memory_seekbar_increment"
-            app2:selectable="false"/>
 
         <SwitchPreferenceCompat
             android:defaultValue="true"

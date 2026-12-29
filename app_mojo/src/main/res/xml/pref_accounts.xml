@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_accounts_title">
+        <Preference
+            android:key="add_account"
+            android:summary="@string/accounts_add_summary"
+            android:title="@string/accounts_add_title" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

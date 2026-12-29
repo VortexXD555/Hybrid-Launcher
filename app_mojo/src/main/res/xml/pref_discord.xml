@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_discord_title">
+        <Preference
+            android:key="discordLink"
+            android:summary="https://discord.gg/mj37bZvh2"
+            android:title="Discord community" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

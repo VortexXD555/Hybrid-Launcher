@@ -12,13 +12,44 @@
     <PreferenceCategory
         android:title="@string/preference_category_main_categories"
         >
+        <Preference
+            android:key="memory_screen_setting"
+            android:title="@string/pref_screen_memory_title"
+            android:summary="@string/pref_screen_memory_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceMemoryFragment"
+            android:icon="@drawable/ic_px_ram"
+            />
 
         <Preference
             android:key="video_screen_setting"
             android:title="@string/preference_video_title"
             android:summary="@string/preference_video_description"
             android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceVideoFragment"
-            android:icon="@drawable/ic_px_image"
+            android:icon="@drawable/ic_line_image"
+            />
+
+        <Preference
+            android:key="game_launch_screen_setting"
+            android:title="@string/pref_screen_game_launch_title"
+            android:summary="@string/pref_screen_game_launch_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceGameLaunchFragment"
+            android:icon="@drawable/ic_px_zap"
+            />
+
+        <Preference
+            android:key="appearance_screen_setting"
+            android:title="@string/pref_screen_appearance_title"
+            android:summary="@string/pref_screen_appearance_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceAppearanceFragment"
+            android:icon="@drawable/ic_px_sliders"
+            />
+
+        <Preference
+            android:key="performance_screen_setting"
+            android:title="@string/pref_screen_performance_title"
+            android:summary="@string/pref_screen_performance_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceExperimentalFragment"
+            android:icon="@drawable/ic_px_experiment"
             />
 
         <Preference
@@ -26,7 +57,7 @@
             android:title="@string/preference_control_title"
             android:summary="@string/preference_control_description"
             android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceControlFragment"
-            android:icon="@drawable/ic_px_gamepad"
+            android:icon="@drawable/ic_line_gamepad"
             />
 
         <Preference
@@ -34,24 +65,72 @@
             android:title="@string/preference_java_title"
             android:summary="@string/preference_java_description"
             android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceJavaFragment"
-            android:icon="@drawable/ic_px_java"
+            android:icon="@drawable/ic_px_runtime_mgr"
             />
 
         <Preference
-            android:key="misc_screen_setting"
-            android:title="@string/preference_misc_title"
-            android:summary="@string/preference_misc_description"
-            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceMiscellaneousFragment"
+            android:key="downloads_screen_setting"
+            android:title="@string/pref_screen_downloads_title"
+            android:summary="@string/pref_screen_downloads_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceDownloadsFragment"
+            android:icon="@drawable/ic_line_import"
+            />
+
+        <Preference
+            android:key="accounts_screen_setting"
+            android:title="@string/pref_screen_accounts_title"
+            android:summary="@string/pref_screen_accounts_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceAccountsFragment"
+            android:icon="@drawable/ic_line_person"
+            />
+
+        <Preference
+            android:key="storage_screen_setting"
+            android:title="@string/pref_screen_storage_title"
+            android:summary="@string/pref_screen_storage_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceStorageFragment"
+            android:icon="@drawable/ic_line_folder"
+            />
+
+        <Preference
+            android:key="cursor_screen_setting"
+            android:title="@string/pref_screen_cursor_title"
+            android:summary="@string/pref_screen_cursor_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceCursorFragment"
+            android:icon="@drawable/ic_mouse_pointer"
+            />
+
+        <Preference
+            android:key="privacy_screen_setting"
+            android:title="@string/pref_screen_privacy_title"
+            android:summary="@string/pref_screen_privacy_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferencePrivacyFragment"
+            android:icon="@drawable/ic_px_hash"
+            />
+
+        <Preference
+            android:key="music_screen_setting"
+            android:title="@string/pref_screen_music_title"
+            android:summary="@string/pref_screen_music_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceMusicFragment"
             android:icon="@drawable/ic_px_alt_sliders"
             />
 
+        <Preference
+            android:key="discord_screen_setting"
+            android:title="@string/pref_screen_discord_title"
+            android:summary="@string/pref_screen_discord_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceDiscordFragment"
+            android:icon="@drawable/ic_line_chat"
+            />
 
         <Preference
-            android:key="experimental_screen_setting"
-            android:title="@string/preference_experimental_title"
-            android:summary="@string/preference_experimental_description"
-            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceExperimentalFragment"
-            android:icon="@drawable/ic_px_experiment"/>
+            android:key="diagnostics_screen_setting"
+            android:title="@string/pref_screen_diagnostics_title"
+            android:summary="@string/pref_screen_diagnostics_description"
+            android:fragment="git.artdeell.mojo.prefs.screens.LauncherPreferenceDiagnosticsFragment"
+            android:icon="@drawable/ic_line_filetext"
+            />
     </PreferenceCategory>
 
     <SwitchPreferenceCompat
@@ -60,12 +139,6 @@
         android:summary="@string/preference_force_english_description"
         android:icon="@drawable/ic_px_translate"/>
 
-    <Preference
-        android:title="@string/preference_ask_for_notification_title"
-        android:summary="@string/preference_ask_for_notification_description"
-        android:key="notification_permission_request"
-        android:icon="@drawable/ic_px_bell"
-        />
 
 
 

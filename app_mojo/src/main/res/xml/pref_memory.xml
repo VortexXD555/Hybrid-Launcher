@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_memory_title">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_px_memory_warning"
+            android:key="showMemoryWarning"
+            android:title="@string/preference_show_memory_warning_title"
+            android:summary="@string/preference_show_memory_warning_summary"/>
+        <git.artdeell.mojo.prefs.CustomSeekBarPreference
+            android:key="allocation"
+            android:icon="@drawable/ic_px_ram"
+            android:summary="@string/mcl_memory_allocation_subtitle"
+            android:title="@string/mcl_memory_allocation"
+            app2:showSeekBarValue="true"
+            app2:min="@integer/memory_seekbar_min"
+            app2:seekBarIncrement="@integer/memory_seekbar_increment"
+            app2:selectable="false"/>
+    </PreferenceCategory>
+
+</PreferenceScreen>

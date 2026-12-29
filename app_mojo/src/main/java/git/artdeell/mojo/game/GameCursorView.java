@@ -21,7 +21,7 @@ import git.artdeell.mojo.R;
  */
 public class GameCursorView extends View implements PlatformCursorImplementor {
     private final Paint customCursorPaint = new Paint();
-    private final Drawable cursorDrawable;
+    private Drawable cursorDrawable;
     private boolean noDraw = false;
     private float mouseScale = 1f;
 
@@ -39,8 +39,17 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
 
     public GameCursorView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
-        cursorDrawable = ContextCompat.getDrawable(context, R.drawable.ic_mouse_pointer);
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        String cursorStyle = prefs.getString("cursorStyle", "pointer");
+        int drawableRes = R.drawable.ic_mouse_pointer;
+        if ("crosshair".equals(cursorStyle)) drawableRes = R.drawable.ic_cursor_crosshair;
+        else if ("dot".equals(cursorStyle)) drawableRes = R.drawable.ic_cursor_dot;
+        cursorDrawable = ContextCompat.getDrawable(context, drawableRes);
         assert cursorDrawable != null;
+        int opacity = prefs.getInt("cursorOpacity", 100);
+        int alpha = Math.max(0, Math.min(255, opacity * 255 / 100));
+        cursorDrawable.setAlpha(alpha);
+        customCursorPaint.setAlpha(alpha);
         cursorDrawable.setBounds(0, 0, 36, 54);
     }
 

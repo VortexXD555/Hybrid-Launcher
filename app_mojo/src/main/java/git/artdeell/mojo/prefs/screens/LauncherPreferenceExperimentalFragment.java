@@ -12,7 +12,7 @@ public class LauncherPreferenceExperimentalFragment extends LauncherPreferenceFr
 
     @Override
     public void onCreatePreferences(Bundle b, String str) {
-        addPreferencesFromResource(R.xml.pref_experimental);
+        addPreferencesFromResource(R.xml.pref_performance);
         SwitchPreferenceCompat sysmem = requirePreference("freedrenoSysmem", SwitchPreferenceCompat.class);
         SwitchPreferenceCompat ubwc = requirePreference("ubwcWorkaround", SwitchPreferenceCompat.class);
         boolean hasFreedreno = GpuUtils.getGlInfo().isAdreno();

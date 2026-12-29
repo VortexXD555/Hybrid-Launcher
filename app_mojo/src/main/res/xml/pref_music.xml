@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_music_title">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="musicEnabled"
+            android:summary="Play a soft background loop while using the launcher"
+            android:title="Background music" />
+        <androidx.preference.SeekBarPreference
+            android:defaultValue="40"
+            android:key="musicVolume"
+            android:max="100"
+            android:summary="Music volume"
+            android:title="Music volume"
+            app2:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

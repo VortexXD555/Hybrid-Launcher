@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_diagnostics_title">
+        <Preference
+            android:icon="@drawable/ic_px_console"
+            android:key="diagnosticsLogs"
+            android:summary="View and share launcher and game logs"
+            android:title="Diagnostics" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

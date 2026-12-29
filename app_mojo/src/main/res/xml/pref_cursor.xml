@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_cursor_title">
+        <androidx.preference.ListPreference
+            android:defaultValue="pointer"
+            android:entries="@array/cursor_style_names"
+            android:entryValues="@array/cursor_style_values"
+            android:key="cursorStyle"
+            android:summary="@string/cursor_style_summary"
+            android:title="@string/cursor_style_title"
+            app2:useSimpleSummaryProvider="true" />
+        <androidx.preference.SeekBarPreference
+            android:defaultValue="100"
+            android:key="cursorOpacity"
+            android:max="100"
+            android:min="10"
+            android:summary="@string/cursor_opacity_summary"
+            android:title="@string/cursor_opacity_title"
+            app2:showSeekBarValue="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

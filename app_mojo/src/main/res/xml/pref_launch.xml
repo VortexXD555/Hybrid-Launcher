@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <git.artdeell.mojo.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/pref_screen_game_launch_title">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_px_hash"
+            android:key="checkGameFiles"
+            android:summary="@string/preference_verify_game_files_description"
+            android:title="@string/preference_verify_game_files_title" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_px_zap"
+            android:key="fastStartupCheck"
+            android:summary="@string/preference_go_vroom_description"
+            android:title="@string/preference_go_vroom_title" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_px_verify_hash"
+            android:key="verifyManifest"
+            android:title="@string/preference_verify_manifest_title"
+            android:summary="@string/preference_verify_manifest_description"/>
+    </PreferenceCategory>
+
+</PreferenceScreen>
