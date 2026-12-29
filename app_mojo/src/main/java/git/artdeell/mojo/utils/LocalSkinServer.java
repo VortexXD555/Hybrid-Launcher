@@ -15,6 +15,9 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
 
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
@@ -25,6 +28,8 @@ public final class LocalSkinServer {
     private int mPort;
     private String mUsername = "Player";
     private String mUuid = "00000000000000000000000000000000";
+    private KeyPair mKeyPair;
+    private String mPublicKeyPem;
 
     private LocalSkinServer() {}
 
@@ -94,8 +99,7 @@ public final class LocalSkinServer {
             } else if (path.contains("/sessionserver/session/minecraft/profile/")) {
                 sendProfileJson(out, headOnly);
             } else {
-                String meta = "{\"meta\":{\"serverName\":\"HybridLauncher\"},\"skinDomains\":[\"127.0.0.1\",\"localhost\"]}";
-                sendResponse(out, "200 OK", "application/json", meta.getBytes(StandardCharsets.UTF_8), headOnly, true);
+                sendResponse(out, "200 OK", "application/json", metadataJson().getBytes(StandardCharsets.UTF_8), headOnly, true);
             }
         } catch (IOException e) {
             Log.w("HybridSkinServer", "Client handler failed", e);
@@ -116,19 +120,103 @@ public final class LocalSkinServer {
         textures.append("{\"timestamp\":").append(System.currentTimeMillis())
                 .append(",\"profileId\":\"").append(mUuid)
                 .append("\",\"profileName\":\"").append(mUsername)
-                .append("\",\"textures\":{\"SKIN\":{\"url\":\"").append(baseUrl()).append("/textures/skin.png?v=").append(skinVersion).append("\"");
+                .append("\",\"textures\":{\"SKIN\":{\"url\":\"").append(baseUrl()).append("/textures/skin.png?v=").append(skinVersion).append('"');
         if (slim) {
-            textures.append(",\"model\":\"slim\"");
+            textures.append(",\"metadata\":{\"model\":\"slim\"}");
         }
-        textures.append("}");
+        textures.append('}');
         if (capeFile.exists()) {
             textures.append(",\"CAPE\":{\"url\":\"").append(baseUrl()).append("/textures/cape.png?v=").append(capeVersion).append("\"}");
         }
         textures.append("}}");
-        String base64 = Base64.encodeToString(textures.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
-        String profile = "{\"id\":\"" + mUuid + "\",\"name\":\"" + mUsername + "\",\"properties\":[{\"name\":\"textures\",\"value\":\"" + base64 + "\"}]}";
-        try { Logger.appendToLog("HybridSkinServer: profile served user=" + mUsername + " slim=" + slim); } catch (Throwable ignored) {}
-        sendResponse(out, "200 OK", "application/json", profile.getBytes(StandardCharsets.UTF_8), headOnly, false);
+        String value = Base64.encodeToString(textures.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+        // Yggdrasil requires a signed textures property: modern clients fetch
+        // player textures with requireSecure=true and reject unsigned payloads
+        // (InsecureTextureException), falling back to the default skin. Sign the
+        // property value (SHA1withRSA over the Base64 value bytes, per the
+        // authlib-injector server protocol) and publish the public key in the
+        // server metadata so the injector can verify it. Same approach as HMCL.
+        String signature = signValue(value);
+        StringBuilder profile = new StringBuilder();
+        profile.append("{\"id\":\"").append(mUuid)
+                .append("\",\"name\":\"").append(mUsername)
+                .append("\",\"properties\":[{\"name\":\"textures\",\"value\":\"").append(value).append('"');
+        if (signature != null) {
+            profile.append(",\"signature\":\"").append(signature).append('"');
+        }
+        profile.append("}]}");
+        try { Logger.appendToLog("HybridSkinServer: profile served user=" + mUsername + " slim=" + slim + " signed=" + (signature != null)); } catch (Throwable ignored) {}
+        sendResponse(out, "200 OK", "application/json", profile.toString().getBytes(StandardCharsets.UTF_8), headOnly, false);
+    }
+
+    private void ensureKeyPair() {
+        if (mKeyPair != null) return;
+        synchronized (this) {
+            if (mKeyPair != null) return;
+            try {
+                KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                gen.initialize(2048);
+                mKeyPair = gen.generateKeyPair();
+            } catch (Exception e) {
+                Log.w("HybridSkinServer", "Failed to generate signing key", e);
+            }
+        }
+    }
+
+    private String signValue(String value) {
+        ensureKeyPair();
+        if (mKeyPair == null) return null;
+        try {
+            Signature sig = Signature.getInstance("SHA1withRSA");
+            sig.initSign(mKeyPair.getPrivate());
+            sig.update(value.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(sig.sign(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            Log.w("HybridSkinServer", "Failed to sign textures", e);
+            return null;
+        }
+    }
+
+    private String publicKeyPem() {
+        ensureKeyPair();
+        if (mKeyPair == null) return null;
+        if (mPublicKeyPem == null) {
+            String b64 = Base64.encodeToString(mKeyPair.getPublic().getEncoded(), Base64.NO_WRAP);
+            StringBuilder sb = new StringBuilder("-----BEGIN PUBLIC KEY-----\n");
+            for (int i = 0; i < b64.length(); i += 64) {
+                sb.append(b64, i, Math.min(i + 64, b64.length())).append('\n');
+            }
+            sb.append("-----END PUBLIC KEY-----");
+            mPublicKeyPem = sb.toString();
+        }
+        return mPublicKeyPem;
+    }
+
+    private String metadataJson() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\"meta\":{\"serverName\":\"HybridLauncher\"},\"skinDomains\":[\"127.0.0.1\",\"localhost\"]");
+        String pem = publicKeyPem();
+        if (pem != null) {
+            sb.append(",\"signaturePublickey\":\"").append(jsonEscape(pem)).append('"');
+        }
+        sb.append('}');
+        return sb.toString();
+    }
+
+    private static String jsonEscape(String s) {
+        StringBuilder sb = new StringBuilder(s.length() + 16);
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default: sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     private static boolean isSlimSkin(File skinFile) {

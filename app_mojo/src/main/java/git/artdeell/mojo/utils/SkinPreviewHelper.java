@@ -161,7 +161,7 @@ public final class SkinPreviewHelper {
     /**
      * Deletes the launcher-generated skin pack (resourcepacks/HybridSkin.zip) and its
      * options.txt entry, if present. Skins are no longer applied through a generated
-     * resource pack (see CustomSkinLoaderInstaller / LocalSkinServer), so this only
+     * resource pack (see LocalSkinServer), so this only
      * cleans up after the old approach. Only the exact "HybridSkin.zip" file this
      * launcher used to generate is removed; user-created packs are never touched.
      */

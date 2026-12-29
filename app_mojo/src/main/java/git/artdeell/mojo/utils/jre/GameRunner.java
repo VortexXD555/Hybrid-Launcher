@@ -244,15 +244,13 @@ public class GameRunner {
         Runtime runtime = MultiRTUtils.forceReread(pickRuntime(instance, requiredJavaVersion));
 
         // Pre-process specific files
-        // Skins are no longer applied via a generated resource pack. Remove the
-        // launcher-generated HybridSkin.zip (and its options.txt entry) if present,
-        // then for offline (local) accounts on modded instances install
-        // CustomSkinLoader and copy the selected skin into its LocalSkin folder so
-        // it applies in-game directly. Premium accounts are left untouched.
+        // Skins are applied in-game by the local Yggdrasil skin server (see
+        // addAuthlibInjectorArgs), with no resource pack and no mod. Clean up the
+        // launcher-generated HybridSkin.zip pack if present, and remove any
+        // CustomSkinLoader jar a previous build auto-installed into mods/.
         git.artdeell.mojo.utils.SkinPreviewHelper.removeSkinResourcePack(gamedir);
-        boolean skinHandledByMod = false;
-        if (git.artdeell.mojo.utils.CustomSkinLoaderInstaller.canApplyModSkin(account)) {
-            skinHandledByMod = git.artdeell.mojo.utils.CustomSkinLoaderInstaller.syncForLaunch(account, gamedir, versionId);
+        if (isLocalAccount(account)) {
+            removeCustomSkinLoaderMod(gamedir);
         }
         disableSplash(gamedir);
         List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);
@@ -314,12 +312,11 @@ public class GameRunner {
         javaArgList.add("-Dorg.lwjgl.system.SharedLibraryExtractPath="+lwjglExtractDir.getAbsolutePath());
 
         boolean skinInjected = addAuthlibInjectorArgs(javaArgList, account);
-        if (!skinHandledByMod && !skinInjected
-                && git.artdeell.mojo.utils.CustomSkinLoaderInstaller.canApplyModSkin(account)
+        if (!skinInjected && isLocalAccount(account)
                 && new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png").exists()) {
-            Logger.appendToLog("HybridSkinMod: no skin method succeeded this launch (check HybridSkinMod lines above)");
+            Logger.appendToLog("HybridSkinServer: local skin server did not start this launch (see HybridSkinServer lines above)");
             Tools.runOnUiThread(() -> Toast.makeText(activity,
-                    "Custom skin could not be applied in-game. After returning to the launcher, open Tools > Crash log helper and share the HybridSkinMod lines.",
+                    "Local skin server could not start. After returning to the launcher, open Tools > Crash log helper and share the HybridSkinServer lines.",
                     Toast.LENGTH_LONG).show());
         }
         addNoBlocklistArgs(javaArgList);
@@ -403,14 +400,35 @@ public class GameRunner {
         return false;
     }
 
+    private static boolean isLocalAccount(Account account) {
+        return account != null && !account.isMicrosoft
+                && (account.authType == null || account.authType == AuthType.LOCAL);
+    }
+
+    /** Removes CustomSkinLoader jars a previous launcher build auto-installed into
+     *  this instance's mods folder; skins now come from the local skin server only. */
+    private static void removeCustomSkinLoaderMod(File gameDir) {
+        File modsDir = new File(gameDir, "mods");
+        File[] files = modsDir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            String name = f.getName().toLowerCase();
+            if (name.contains("customskinloader") && name.endsWith(".jar")) {
+                if (f.delete()) {
+                    Logger.appendToLog("HybridSkinServer: removed auto-installed CustomSkinLoader mod " + f.getAbsolutePath());
+                }
+            }
+        }
+    }
+
     private static boolean addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
         String injectorUrl = account.authType.injectorUrl;
         boolean localSkinServer = false;
-        // The local skin server is only for offline (local) accounts; Microsoft/
-        // ElyBy accounts must keep their real profile/auth flow untouched. It runs
-        // even when CustomSkinLoader is installed (belt and suspenders): whichever
-        // path the game honours, the selected skin shows in-world.
-        if(injectorUrl == null && git.artdeell.mojo.utils.CustomSkinLoaderInstaller.isLocalAccount(account)) {
+        // Offline (local) accounts with a selected skin get HMCL-style treatment:
+        // a small local Yggdrasil-compatible server serves the signed profile and
+        // the game is launched with -javaagent:authlib-injector.jar=<local url>.
+        // Microsoft/ElyBy accounts keep their real profile/auth flow untouched.
+        if(injectorUrl == null && isLocalAccount(account)) {
             injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
             localSkinServer = injectorUrl != null;
         }
