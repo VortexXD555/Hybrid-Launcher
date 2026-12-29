@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="hlBackground" format="color" />
+    <attr name="hlSurface" format="color" />
+    <attr name="hlCard" format="color" />
+    <attr name="hlTextPrimary" format="color" />
+    <attr name="hlTextSecondary" format="color" />
+    <attr name="hlAccent" format="color" />
+</resources>
