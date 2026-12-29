@@ -7,11 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -24,6 +26,8 @@ import com.kdt.mcgui.mcVersionSpinner;
 
 import git.artdeell.mojo.CustomControlsActivity;
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.authenticator.accounts.Accounts;
 
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
@@ -51,15 +55,16 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Button mNewsButton = view.findViewById(R.id.news_button);
-        Button mDiscordButton = view.findViewById(R.id.social_media_button);
-        Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
-        Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
-        Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
-        Button mModrinthButton = view.findViewById(R.id.modrinth_button);
-        Button mSkinManagerButton = view.findViewById(R.id.skin_manager_button);
+        View mNewsButton = view.findViewById(R.id.news_button);
+        View mDiscordButton = view.findViewById(R.id.social_media_button);
+        View mCustomControlButton = view.findViewById(R.id.custom_control_button);
+        View mInstallJarButton = view.findViewById(R.id.install_jar_button);
+        View mShareLogsButton = view.findViewById(R.id.share_logs_button);
+        View mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
+        View mModrinthButton = view.findViewById(R.id.modrinth_button);
+        View mSkinManagerButton = view.findViewById(R.id.skin_manager_button);
         View mToolsButton = view.findViewById(R.id.tools_button);
+        View mChangeSkinButton = view.findViewById(R.id.change_skin_button);
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
@@ -72,6 +77,11 @@ public class MainMenuFragment extends Fragment {
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
         mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        if (mPlayButton != null) {
+            mPlayButton.setBackgroundResource(R.drawable.bg_home_play);
+            mPlayButton.setTextColor(Color.WHITE);
+            mPlayButton.setTextSize(18f);
+        }
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
@@ -81,6 +91,9 @@ public class MainMenuFragment extends Fragment {
         }
         if (mSkinManagerButton != null) {
             mSkinManagerButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        }
+        if (mChangeSkinButton != null) {
+            mChangeSkinButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
         if (mToolsButton != null) {
             mToolsButton.setOnClickListener(v -> {
@@ -122,6 +135,38 @@ public class MainMenuFragment extends Fragment {
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+
+        updateSkinPanelLabels();
+    }
+
+    private void updateSkinPanelLabels() {
+        View root = getView();
+        if (root == null) return;
+        TextView usernameText = root.findViewById(R.id.skin_username_text);
+        if (usernameText != null) {
+            String name = "Player";
+            try {
+                Account account = Accounts.getCurrent();
+                if (account != null && account.username != null && !account.username.isEmpty()) {
+                    name = account.username;
+                }
+            } catch (Exception ignored) {
+            }
+            usernameText.setText(name);
+        }
+        TextView modelLabel = root.findViewById(R.id.skin_model_label);
+        if (modelLabel != null) {
+            boolean slim = false;
+            try {
+                File skinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+                if (skinFile.exists()) {
+                    Bitmap bitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+                    slim = bitmap != null && git.artdeell.mojo.utils.SkinPreviewHelper.isSlimSkin(bitmap);
+                }
+            } catch (Exception ignored) {
+            }
+            modelLabel.setText(slim ? "Slim model" : "Classic model");
+        }
     }
 
     private void openGameDirectory(Context context) {
@@ -142,6 +187,7 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        updateSkinPanelLabels();
     }
 
     private void runInstallerWithConfirmation() {

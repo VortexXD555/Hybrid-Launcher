@@ -4,19 +4,33 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:background="@color/home_bg">
+
+    <TextView
+        android:id="@+id/app_title_text"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/_42sdp"
+        android:layout_marginStart="16dp"
+        android:gravity="center_vertical"
+        android:text="Hybrid Launcher"
+        android:textColor="@color/home_text"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.kdt.mcgui.AccountSpinner
         android:id="@+id/account_spinner"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="@dimen/_42sdp"
 
         android:dropDownWidth="wrap_content"
         android:dropDownVerticalOffset="@dimen/_42sdp"
-        android:paddingEnd="@dimen/_156sdp"
+        android:paddingEnd="8dp"
 
+        app:layout_constraintEnd_toStartOf="@id/download_button"
+        app:layout_constraintStart_toEndOf="@id/app_title_text"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         tools:ignore="RtlSymmetry"/>
 
     <ImageButton
