@@ -286,17 +286,6 @@
             android:paddingStart="6dp"
             android:paddingEnd="6dp" />
 
-        <!-- Live 3D player model; drag to rotate, tap opens Wardrobe -->
-        <view
-            class="git.artdeell.mojo.utils.HybridUI$SkinView3D"
-            android:id="@+id/skin_model_3d"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="6dp"
-            android:clickable="true"
-            android:contentDescription="3D player model"
-            android:focusable="true" />
-
         <Button
             android:id="@+id/change_skin_button"
             android:layout_width="match_parent"

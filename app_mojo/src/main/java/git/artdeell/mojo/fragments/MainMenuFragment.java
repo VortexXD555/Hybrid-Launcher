@@ -142,11 +142,6 @@ public class MainMenuFragment extends Fragment {
             return true;
         });
 
-        View model3dView = view.findViewById(R.id.skin_model_3d);
-        if (model3dView != null) {
-            model3dView.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
-        }
-
         // Premium nav rail: Home (current), Instances, Mods, Skins, Tools, Settings
         View navInstances = view.findViewById(R.id.nav_instances);
         if (navInstances != null) {
@@ -193,26 +188,7 @@ public class MainMenuFragment extends Fragment {
                     requireActivity(), SelectAuthFragment.class, SelectAuthFragment.TAG, null));
         }
 
-        updateSkinPanelLabels();
     }
-
-    private void updateSkinPanelLabels() {
-        View root = getView();
-        if (root == null) return;
-        git.artdeell.mojo.utils.HybridUI.SkinView3D model3d = root.findViewById(R.id.skin_model_3d);
-        if (model3d != null) {
-            Bitmap skinBitmap = null;
-            try {
-                File skinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
-                if (skinFile.exists()) {
-                    skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
-                }
-            } catch (Exception ignored) {
-            }
-            model3d.setSkin(skinBitmap);
-        }
-    }
-
     private void openGameDirectory(Context context) {
         Instance instance = Instances.loadSelectedInstance();
         if(instance == null) {
@@ -231,7 +207,6 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
-        updateSkinPanelLabels();
     }
 
     private void runInstallerWithConfirmation() {
