@@ -291,7 +291,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_glass_button"
+            android:background="@drawable/bg_glass_button_violet"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:text="Change Skin"
             android:textColor="#FFFFFF"
@@ -316,13 +316,14 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/news_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -354,7 +355,7 @@
             <LinearLayout
                 android:id="@+id/custom_control_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
@@ -387,7 +388,7 @@
             <LinearLayout
                 android:id="@+id/install_jar_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
@@ -420,7 +421,7 @@
             <LinearLayout
                 android:id="@+id/open_files_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
@@ -453,7 +454,7 @@
             <LinearLayout
                 android:id="@+id/share_logs_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -485,14 +486,15 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
             android:layout_marginTop="12dp"
+            android:layout_weight="1"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/worlds_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
                 android:focusable="true"
@@ -523,7 +525,7 @@
             <LinearLayout
                 android:id="@+id/packs_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -555,7 +557,7 @@
             <LinearLayout
                 android:id="@+id/import_controls_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -578,7 +580,7 @@
                     android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="Import CNTRL"
+                    android:text="Import Layout"
                     android:textColor="@color/home_text"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -587,7 +589,7 @@
             <LinearLayout
                 android:id="@+id/tools_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -619,7 +621,7 @@
             <LinearLayout
                 android:id="@+id/social_media_button"
                 android:layout_width="0dp"
-                android:layout_height="76dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -648,11 +650,6 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
 
         <!-- Bottom-right cluster: selected instance card + big PLAY -->
         <LinearLayout
@@ -684,31 +681,64 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.kdt.mcgui.mcVersionSpinner
-                        android:id="@+id/mc_version_spinner"
+                    <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:drawableEnd="@drawable/spinner_arrow"
-                        app:drawableEndPadding="@dimen/_1sdp"
-                        app:drawableEndSize="@dimen/_12sdp"
-                        app:drawableStartIntegerScaling="true"
-                        app:drawableStartSize="@dimen/_36sdp" />
+                        android:orientation="vertical">
+
+                        <fr.spse.extended_view.ExtendedTextView
+                            android:id="@+id/instance_name_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clickable="true"
+                            android:drawableEnd="@drawable/spinner_arrow"
+                            android:ellipsize="end"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:gravity="center_vertical"
+                            android:maxLines="1"
+                            android:textColor="@color/home_text"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:drawableEndPadding="@dimen/_1sdp"
+                            app:drawableEndSize="@dimen/_12sdp"
+                            app:drawableStartIntegerScaling="true"
+                            app:drawableStartSize="@dimen/_36sdp"
+                            tools:text="New instance" />
+
+                        <TextView
+                            android:id="@+id/instance_version_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/home_text_dim"
+                            android:textSize="11sp"
+                            tools:text="1.21.11" />
+                    </LinearLayout>
 
                     <ImageButton
                         android:id="@+id/edit_profile_button"
                         android:layout_width="44dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="44dp"
                         android:background="?android:attr/selectableItemBackground"
                         android:contentDescription="Edit instance"
-                        android:src="@drawable/ic_px_edit"
+                        android:src="@drawable/ic_line_pencil"
                         android:tint="@color/home_text" />
+
+                    <com.kdt.mcgui.mcVersionSpinner
+                        android:id="@+id/mc_version_spinner"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:background="@android:color/transparent"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 

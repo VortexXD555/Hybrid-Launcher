@@ -74,6 +74,26 @@ public class mcVersionSpinner extends ExtendedTextView {
     public void setProfileSelection(int position){
         setSelection(position);
         Instances.setSelectedInstance((DisplayInstance) mProfileAdapter.getItem(position));
+        if (mOnProfileSelected != null) mOnProfileSelected.run();
+    }
+
+    private Runnable mOnProfileSelected;
+
+    public void setOnProfileSelectedListener(Runnable listener) {
+        mOnProfileSelected = listener;
+    }
+
+    /** Show or hide the profile-picker popup, anchored to the given view. */
+    public void showProfilePopup(View anchor) {
+        final int offset = -getContext().getResources().getDimensionPixelOffset(R.dimen._4sdp);
+        if (mPopupWindow == null) getPopupWindow();
+        if (mPopupWindow.isShowing()) {
+            mPopupWindow.dismiss();
+            return;
+        }
+        mPopupWindow.showAsDropDown(anchor, 0, offset);
+        // Post() is required for the layout inflation phase
+        post(() -> mListView.setSelection(mSelectedIndex));
     }
 
     public void setSelection(int position){
@@ -122,21 +142,7 @@ public class mcVersionSpinner extends ExtendedTextView {
         setSelection(0);
 
         // Popup window behavior
-        setOnClickListener(new OnClickListener() {
-            final int offset = -getContext().getResources().getDimensionPixelOffset(R.dimen._4sdp);
-            @Override
-            public void onClick(View v) {
-                if(mPopupWindow == null) getPopupWindow();
-
-                if(mPopupWindow.isShowing()){
-                    mPopupWindow.dismiss();
-                    return;
-                }
-                mPopupWindow.showAsDropDown(mcVersionSpinner.this, 0, offset);
-                // Post() is required for the layout inflation phase
-                post(() -> mListView.setSelection(mSelectedIndex));
-            }
-        });
+        setOnClickListener(v -> showProfilePopup(mcVersionSpinner.this));
     }
 
     private void performExtraAction(InstanceAdapterExtra extra) {

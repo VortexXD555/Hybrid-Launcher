@@ -50,6 +50,8 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private TextView mInstanceNameText;
+    private TextView mInstanceVersionText;
 
     private final ActivityResultLauncher<String[]> mImportControlsLauncher = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(),
@@ -112,6 +114,12 @@ public class MainMenuFragment extends Fragment {
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
+        mInstanceNameText = view.findViewById(R.id.instance_name_text);
+        mInstanceVersionText = view.findViewById(R.id.instance_version_text);
+        if (mInstanceNameText != null) {
+            mInstanceNameText.setOnClickListener(v -> mVersionSpinner.showProfilePopup(mInstanceNameText));
+        }
+        mVersionSpinner.setOnProfileSelectedListener(this::updateInstanceCardTexts);
 
         mNewsButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Wiki"); Tools.openURL(requireActivity(), Tools.URL_HOME); });
         mDiscordButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Community"); Tools.openURL(requireActivity(), getString(R.string.social_media_invite)); });
@@ -299,6 +307,27 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        updateInstanceCardTexts();
+    }
+
+    private void updateInstanceCardTexts() {
+        if (mInstanceNameText == null || mInstanceVersionText == null) return;
+        try {
+            git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+            if (instance == null) return;
+            String profileName = Tools.validOrNullString(instance.name);
+            String versionName = Tools.validOrNullString(instance.versionId);
+            if (git.artdeell.mojo.instances.Instance.VERSION_LATEST_RELEASE.equalsIgnoreCase(versionName)) {
+                versionName = getString(R.string.profiles_latest_release);
+            } else if (git.artdeell.mojo.instances.Instance.VERSION_LATEST_SNAPSHOT.equalsIgnoreCase(versionName)) {
+                versionName = getString(R.string.profiles_latest_snapshot);
+            }
+            mInstanceNameText.setText(profileName != null ? profileName : (versionName != null ? versionName : ""));
+            android.graphics.drawable.Drawable icon = git.artdeell.mojo.instances.InstanceIconProvider.fetchIcon(getResources(), instance);
+            mInstanceNameText.setCompoundDrawablesRelative(icon, null, mInstanceNameText.getCompoundDrawables()[2], null);
+            mInstanceVersionText.setText(versionName != null ? versionName : "");
+        } catch (Exception ignored) {
+        }
     }
 
     private void runInstallerWithConfirmation() {
