@@ -397,7 +397,8 @@ public class GameRunner {
         Logger.appendToLog("Pinging authentication service...");
         if(DownloadUtils.pingInjectorUrl(injectorUrl)) return true;
         Logger.appendToLog("Authentication service did not respond, disabling");
-        Tools.runOnUiThread(()-> Toast.makeText(context, context.getString(R.string.warn_auth_type_missing, injectorUrl), Toast.LENGTH_SHORT).show());
+        final String injectorUrlForToast = injectorUrl;
+        Tools.runOnUiThread(()-> Toast.makeText(context, context.getString(R.string.warn_auth_type_missing, injectorUrlForToast), Toast.LENGTH_SHORT).show());
         return false;
     }
 
