@@ -166,7 +166,7 @@ public class MainMenuFragment extends Fragment {
         }
         View navSettings = view.findViewById(R.id.nav_settings);
         if (navSettings != null) {
-            navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.class, git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.TAG, null));
+            navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
         }
 
         updateSkinPanelLabels();
