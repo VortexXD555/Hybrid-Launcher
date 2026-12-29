@@ -1,6 +1,7 @@
 package git.artdeell.mojo.utils;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -42,6 +43,25 @@ import git.artdeell.mojo.utils.FileUtils;
 public final class CustomSkinLoaderInstaller {
     private CustomSkinLoaderInstaller() {}
 
+    /** True only for offline (local) accounts -- the local skin server path. */
+    public static boolean isLocalAccount(Account account) {
+        return account != null && !account.isMicrosoft
+                && (account.authType == null || account.authType == AuthType.LOCAL);
+    }
+
+    /**
+     * True when the CustomSkinLoader (mod + LocalSkin copy) path may be used:
+     * offline/local accounts and Microsoft accounts. For Microsoft accounts this
+     * only overrides the texture client-side; the login/auth/profile flow is
+     * never touched and no authlib-injector is injected. ElyBy keeps its own
+     * skin system and is left alone.
+     */
+    public static boolean canApplyModSkin(Account account) {
+        return account != null
+                && (account.authType == null || account.authType == AuthType.LOCAL
+                    || account.authType == AuthType.MICROSOFT);
+    }
+
     private static final String MODRINTH_PROJECT = "customskinloader";
     private static final String USER_AGENT = "HybridLauncher (github.com/VortexXD555/Hybrid-Launcher)";
 
@@ -54,8 +74,7 @@ public final class CustomSkinLoaderInstaller {
     public static boolean syncForLaunch(Account account, File gameDir, String versionId) {
         try {
             if (account == null || gameDir == null) return false;
-            // Only offline/local accounts: never change anything for premium accounts.
-            if (account.authType != AuthType.LOCAL || account.isMicrosoft) return false;
+            if (!canApplyModSkin(account)) return false;
 
             File skin = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
             File localSkinDir = new File(gameDir, "CustomSkinLoader/LocalSkin/skins");
@@ -71,6 +90,10 @@ public final class CustomSkinLoaderInstaller {
 
             String loader = deriveLoader(versionId);
             String mcVersion = deriveMcVersion(versionId);
+            log("account=" + account.username + " authType=" + account.authType
+                    + " isMicrosoft=" + account.isMicrosoft + " versionId=" + versionId
+                    + " loader=" + loader + " mc=" + mcVersion
+                    + " gameDir=" + gameDir.getAbsolutePath());
             if (loader == null || mcVersion == null) {
                 log("instance is not a supported modded profile (loader=" + loader
                         + ", mc=" + mcVersion + "), leaving skin to the fallback path");
@@ -85,7 +108,11 @@ public final class CustomSkinLoaderInstaller {
 
             if (!FileUtils.ensureDirectorySilently(localSkinDir)) return false;
             copyFile(skin, dest);
-            log("skin copied to CustomSkinLoader LocalSkin for user " + account.username);
+            if (!dest.exists() || dest.length() != skin.length()) {
+                log("skin copy verification failed: " + dest.getAbsolutePath());
+                return false;
+            }
+            log("skin copied to " + dest.getAbsolutePath() + " (" + dest.length() + " bytes)");
             return true;
         } catch (Throwable t) {
             log("sync failed: " + t);
@@ -103,11 +130,11 @@ public final class CustomSkinLoaderInstaller {
             for (File f : files) {
                 String name = f.getName().toLowerCase(Locale.ROOT);
                 if (!name.contains("customskinloader")) continue;
-                if (name.endsWith(".jar")) return true;
+                if (name.endsWith(".jar")) { log("CustomSkinLoader already present: " + f.getAbsolutePath()); return true; }
                 if (name.endsWith(".jar.disabled")) disabledPresent = true;
             }
         }
-        if (disabledPresent) return false;
+        if (disabledPresent) { log("CustomSkinLoader present but disabled, not reinstalling"); return false; }
         if (!FileUtils.ensureDirectorySilently(modsDir)) return false;
 
         // Network work runs on the shared executor so it is safe no matter which
@@ -130,35 +157,67 @@ public final class CustomSkinLoaderInstaller {
         for (String l : loadersToTry) {
             try {
                 JsonObject version = fetchVersionJson(l, mcVersion);
-                if (version == null) continue;
-                JsonArray files = version.getAsJsonArray("files");
-                if (files == null || files.size() == 0) continue;
-                JsonObject file = pickJarFile(files);
-                if (file == null) continue;
-                String fileUrl = file.get("url").getAsString();
-                String filename = file.get("filename").getAsString();
-                File out = new File(modsDir, filename);
-                log("downloading CustomSkinLoader (" + loader + "/" + mcVersion + ") from Modrinth: " + filename);
-                DownloadUtils.downloadFile(fileUrl, out);
-                if (out.exists() && out.length() > 0) {
-                    log("CustomSkinLoader installed: " + out.getAbsolutePath());
-                    return true;
-                }
-                //noinspection ResultOfMethodCallIgnored
-                out.delete();
+                if (version != null && downloadVersionFile(version, modsDir)) return true;
             } catch (Exception e) {
-                log("Modrinth lookup/download failed for loader " + l + ": " + e);
+                log("Modrinth lookup failed for loader " + l + ": " + e);
             }
+        }
+        // Fallback: same Minecraft version without a loader facet. Only accept a
+        // version that explicitly lists our loader, or a Universal jar (works on
+        // every loader) -- never an edition-specific jar for the wrong loader.
+        try {
+            JsonObject version = fetchVersionJson(null, mcVersion);
+            if (version != null && versionMatchesLoader(version, loader)
+                    && downloadVersionFile(version, modsDir)) return true;
+        } catch (Exception e) {
+            log("Modrinth fallback lookup failed: " + e);
         }
         return false;
     }
 
+    private static boolean versionMatchesLoader(JsonObject version, String loader) {
+        try {
+            if (version.has("loaders")) {
+                for (JsonElement e : version.getAsJsonArray("loaders")) {
+                    if (loader.equals(e.getAsString())) return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        JsonArray files = version.getAsJsonArray("files");
+        JsonObject file = files != null ? pickJarFile(files) : null;
+        return file != null && file.get("filename").getAsString()
+                .toLowerCase(Locale.ROOT).contains("universal");
+    }
+
+    private static boolean downloadVersionFile(JsonObject version, File modsDir) throws IOException {
+        JsonArray files = version.getAsJsonArray("files");
+        if (files == null || files.size() == 0) return false;
+        JsonObject file = pickJarFile(files);
+        if (file == null) return false;
+        String fileUrl = file.get("url").getAsString();
+        String filename = file.get("filename").getAsString();
+        File out = new File(modsDir, filename);
+        log("downloading CustomSkinLoader from Modrinth: " + filename + " <- " + fileUrl);
+        DownloadUtils.downloadFile(fileUrl, out);
+        if (out.exists() && out.length() > 0) {
+            log("CustomSkinLoader installed: " + out.getAbsolutePath() + " (" + out.length() + " bytes)");
+            return true;
+        }
+        //noinspection ResultOfMethodCallIgnored
+        out.delete();
+        log("CustomSkinLoader download produced no file: " + filename);
+        return false;
+    }
+
     private static JsonObject fetchVersionJson(String loader, String mcVersion) throws IOException {
-        String gameVersions = URLEncoder.encode("[\"" + mcVersion + "\"]", "UTF-8");
-        String loaders = URLEncoder.encode("[\"" + loader + "\"]", "UTF-8");
-        String url = "https://api.modrinth.com/v2/project/" + MODRINTH_PROJECT
-                + "/version?game_versions=" + gameVersions + "&loaders=" + loaders;
-        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        StringBuilder url = new StringBuilder("https://api.modrinth.com/v2/project/")
+                .append(MODRINTH_PROJECT).append("/version?game_versions=")
+                .append(URLEncoder.encode("[\"" + mcVersion + "\"]", "UTF-8"));
+        if (loader != null) {
+            url.append("&loaders=").append(URLEncoder.encode("[\"" + loader + "\"]", "UTF-8"));
+        }
+        HttpURLConnection conn = (HttpURLConnection) new URL(url.toString()).openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("User-Agent", USER_AGENT);
         conn.setRequestProperty("Accept", "application/json");

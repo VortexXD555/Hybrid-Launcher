@@ -251,7 +251,7 @@ public class GameRunner {
         // it applies in-game directly. Premium accounts are left untouched.
         git.artdeell.mojo.utils.SkinPreviewHelper.removeSkinResourcePack(gamedir);
         boolean skinHandledByMod = false;
-        if (account != null && account.authType == AuthType.LOCAL) {
+        if (git.artdeell.mojo.utils.CustomSkinLoaderInstaller.canApplyModSkin(account)) {
             skinHandledByMod = git.artdeell.mojo.utils.CustomSkinLoaderInstaller.syncForLaunch(account, gamedir, versionId);
         }
         disableSplash(gamedir);
@@ -313,7 +313,15 @@ public class GameRunner {
         FileUtils.ensureDirectory(lwjglExtractDir);
         javaArgList.add("-Dorg.lwjgl.system.SharedLibraryExtractPath="+lwjglExtractDir.getAbsolutePath());
 
-        addAuthlibInjectorArgs(javaArgList, account, skinHandledByMod);
+        boolean skinInjected = addAuthlibInjectorArgs(javaArgList, account);
+        if (!skinHandledByMod && !skinInjected
+                && git.artdeell.mojo.utils.CustomSkinLoaderInstaller.canApplyModSkin(account)
+                && new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png").exists()) {
+            Logger.appendToLog("HybridSkinMod: no skin method succeeded this launch (check HybridSkinMod lines above)");
+            Tools.runOnUiThread(() -> Toast.makeText(activity,
+                    "Custom skin could not be applied in-game. After returning to the launcher, open Tools > Crash log helper and share the HybridSkinMod lines.",
+                    Toast.LENGTH_LONG).show());
+        }
         addNoBlocklistArgs(javaArgList);
 
         mergeMoJsonArgs(javaArgList, getMoJsonJvmArgs(versionId));
@@ -395,22 +403,23 @@ public class GameRunner {
         return false;
     }
 
-    private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account, boolean skinHandledByMod) {
-        // CustomSkinLoader (modded offline profiles) already applies the skin.
-        if(skinHandledByMod) return;
+    private static boolean addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
         String injectorUrl = account.authType.injectorUrl;
         boolean localSkinServer = false;
-        // The local skin server is only for offline (local) accounts; premium
-        // Microsoft/ElyBy accounts must keep their real profile untouched.
-        if(injectorUrl == null && account.authType == AuthType.LOCAL) {
+        // The local skin server is only for offline (local) accounts; Microsoft/
+        // ElyBy accounts must keep their real profile/auth flow untouched. It runs
+        // even when CustomSkinLoader is installed (belt and suspenders): whichever
+        // path the game honours, the selected skin shows in-world.
+        if(injectorUrl == null && git.artdeell.mojo.utils.CustomSkinLoaderInstaller.isLocalAccount(account)) {
             injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
             localSkinServer = injectorUrl != null;
         }
-        if(injectorUrl == null) return;
+        if(injectorUrl == null) return false;
         if(localSkinServer) {
             Logger.appendToLog("HybridSkinServer: injecting authlib-injector at " + injectorUrl);
         }
         javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
+        return true;
     }
 
     private static void addNoBlocklistArgs(List<String> javaArgList) {
