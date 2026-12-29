@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Hybrid Launcher theme system (Material 3).
+        - HybridLauncher           : default "Aurora" dark theme (violet / teal)
+        - HybridLauncher.Midnight  : cool blue dark theme
+        - HybridLauncher.Ember     : warm amber dark theme
+        The hl* attributes are read by the launcher's custom views so they adapt
+        to whichever theme is selected at runtime.
+    -->
+    <style name="HybridLauncher" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+
+        <!-- Material 3 color roles (Aurora) -->
+        <item name="colorPrimary">@color/hybrid_accent</item>
+        <item name="colorOnPrimary">@color/hybrid_on_accent</item>
+        <item name="colorPrimaryContainer">@color/hybrid_accent_container</item>
+        <item name="colorOnPrimaryContainer">#E4DDFF</item>
+        <item name="colorSecondary">@color/hybrid_secondary</item>
+        <item name="colorOnSecondary">#003731</item>
+        <item name="colorSecondaryContainer">#004F45</item>
+        <item name="colorOnSecondaryContainer">#6FF2DC</item>
+        <item name="colorTertiary">#FFB259</item>
+        <item name="colorOnTertiary">#4A2500</item>
+        <item name="colorError">#F2B8B5</item>
+        <item name="colorOnError">#601410</item>
+
+        <item name="android:colorBackground">@color/hybrid_bg</item>
+        <item name="colorBackground">@color/hybrid_bg</item>
+        <item name="colorOnBackground">@color/hybrid_text</item>
+        <item name="colorSurface">@color/hybrid_surface</item>
+        <item name="colorOnSurface">@color/hybrid_text</item>
+        <item name="colorSurfaceVariant">@color/hybrid_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/hybrid_text_dim</item>
+        <item name="colorOutline">@color/hybrid_outline</item>
+        <item name="colorOutlineVariant">#2A3142</item>
+        <item name="android:statusBarColor">@color/hybrid_bg</item>
+        <item name="android:navigationBarColor">@color/hybrid_bg</item>
+        <item name="android:windowBackground">@color/hybrid_bg</item>
+
+        <!-- Legacy / AppCompat compatibility aliases -->
+        <item name="colorAccent">@color/hybrid_accent</item>
+        <item name="colorPrimaryDark">@color/hybrid_accent_container</item>
+        <item name="colorControlActivated">@color/hybrid_accent</item>
+        <item name="colorControlHighlight">@color/hybrid_highlight</item>
+        <item name="android:textColorPrimary">@color/hybrid_text</item>
+        <item name="android:textColorSecondary">@color/hybrid_text_dim</item>
+
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Material3</item>
+        <item name="android:textSize">@dimen/_12ssp</item>
+
+        <!-- Hybrid Launcher runtime theme colors -->
+        <item name="hlBackground">@color/hybrid_bg</item>
+        <item name="hlSurface">@color/hybrid_surface</item>
+        <item name="hlCard">@color/hybrid_card</item>
+        <item name="hlTextPrimary">@color/hybrid_text</item>
+        <item name="hlTextSecondary">@color/hybrid_text_dim</item>
+        <item name="hlAccent">@color/hybrid_accent</item>
+        <item name="dialogCornerRadius">14dp</item>
+
+        <item name="android:seekBarStyle">@style/HybridLauncher.SeekBar</item>
+        <item name="seekBarStyle">@style/HybridLauncher.SeekBar</item>
+        <item name="android:switchStyle">@style/HybridLauncher.Switch</item>
+        <item name="switchStyle">@style/HybridLauncher.Switch</item>
+        <item name="buttonStyle">@style/HybridLauncher.Button</item>
+        <item name="android:buttonStyleToggle">@style/HybridLauncher.Button.Toggle</item>
+    </style>
+
+    <style name="HybridLauncher.AppTheme" parent="HybridLauncher" />
+
+    <style name="HybridLauncher.Midnight" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Material 3 color roles (Midnight) -->
+        <item name="colorPrimary">@color/midnight_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#1B2536</item>
+        <item name="colorOnPrimaryContainer">#D6E2FF</item>
+        <item name="colorSecondary">@color/midnight_accent</item>
+        <item name="colorOnSecondary">#001B3D</item>
+        <item name="colorSecondaryContainer">@color/midnight_surface</item>
+        <item name="colorOnSecondaryContainer">#C6D8FF</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#601410</item>
+
+        <item name="android:colorBackground">@color/midnight_background</item>
+        <item name="colorBackground">@color/midnight_background</item>
+        <item name="colorOnBackground">@color/midnight_text_primary</item>
+        <item name="colorSurface">@color/midnight_surface</item>
+        <item name="colorOnSurface">@color/midnight_text_primary</item>
+        <item name="colorSurfaceVariant">@color/midnight_card</item>
+        <item name="colorOnSurfaceVariant">@color/midnight_text_secondary</item>
+        <item name="colorOutline">#2A3447</item>
+        <item name="colorOutlineVariant">#1B2536</item>
+        <item name="android:statusBarColor">@color/midnight_surface</item>
+        <item name="android:navigationBarColor">@color/midnight_background</item>
+        <item name="android:windowBackground">@color/midnight_background</item>
+
+        <item name="colorAccent">@color/midnight_accent</item>
+        <item name="colorPrimaryDark">@color/midnight_surface</item>
+        <item name="colorControlActivated">@color/midnight_accent</item>
+        <item name="colorControlHighlight">@color/midnight_accent</item>
+        <item name="android:textColorPrimary">@color/midnight_text_primary</item>
+        <item name="android:textColorSecondary">@color/midnight_text_secondary</item>
+
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Material3</item>
+        <item name="android:textSize">@dimen/_12ssp</item>
+
+        <item name="hlBackground">@color/midnight_background</item>
+        <item name="hlSurface">@color/midnight_surface</item>
+        <item name="hlCard">@color/midnight_card</item>
+        <item name="hlTextPrimary">@color/midnight_text_primary</item>
+        <item name="hlTextSecondary">@color/midnight_text_secondary</item>
+        <item name="hlAccent">@color/midnight_accent</item>
+        <item name="dialogCornerRadius">14dp</item>
+
+        <item name="android:seekBarStyle">@style/HybridLauncher.SeekBar</item>
+        <item name="seekBarStyle">@style/HybridLauncher.SeekBar</item>
+        <item name="android:switchStyle">@style/HybridLauncher.Switch</item>
+        <item name="switchStyle">@style/HybridLauncher.Switch</item>
+        <item name="buttonStyle">@style/HybridLauncher.Button</item>
+        <item name="android:buttonStyleToggle">@style/HybridLauncher.Button.Toggle</item>
+    </style>
+
+    <style name="HybridLauncher.Ember" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Material 3 color roles (Ember) -->
+        <item name="colorPrimary">@color/ember_accent</item>
+        <item name="colorOnPrimary">#3B1300</item>
+        <item name="colorPrimaryContainer">@color/ember_surface</item>
+        <item name="colorOnPrimaryContainer">#FFDBC7</item>
+        <item name="colorSecondary">@color/ember_accent</item>
+        <item name="colorOnSecondary">#3B1300</item>
+        <item name="colorSecondaryContainer">@color/ember_surface</item>
+        <item name="colorOnSecondaryContainer">#FFDBC7</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#601410</item>
+
+        <item name="android:colorBackground">@color/ember_background</item>
+        <item name="colorBackground">@color/ember_background</item>
+        <item name="colorOnBackground">@color/ember_text_primary</item>
+        <item name="colorSurface">@color/ember_surface</item>
+        <item name="colorOnSurface">@color/ember_text_primary</item>
+        <item name="colorSurfaceVariant">@color/ember_card</item>
+        <item name="colorOnSurfaceVariant">@color/ember_text_secondary</item>
+        <item name="colorOutline">#4A2A20</item>
+        <item name="colorOutlineVariant">#331B14</item>
+        <item name="android:statusBarColor">@color/ember_surface</item>
+        <item name="android:navigationBarColor">@color/ember_background</item>
+        <item name="android:windowBackground">@color/ember_background</item>
+
+        <item name="colorAccent">@color/ember_accent</item>
+        <item name="colorPrimaryDark">@color/ember_surface</item>
+        <item name="colorControlActivated">@color/ember_accent</item>
+        <item name="colorControlHighlight">@color/ember_accent</item>
+        <item name="android:textColorPrimary">@color/ember_text_primary</item>
+        <item name="android:textColorSecondary">@color/ember_text_secondary</item>
+
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Material3</item>
+        <item name="android:textSize">@dimen/_12ssp</item>
+
+        <item name="hlBackground">@color/ember_background</item>
+        <item name="hlSurface">@color/ember_surface</item>
+        <item name="hlCard">@color/ember_card</item>
+        <item name="hlTextPrimary">@color/ember_text_primary</item>
+        <item name="hlTextSecondary">@color/ember_text_secondary</item>
+        <item name="hlAccent">@color/ember_accent</item>
+        <item name="dialogCornerRadius">14dp</item>
+
+        <item name="android:seekBarStyle">@style/HybridLauncher.SeekBar</item>
+        <item name="seekBarStyle">@style/HybridLauncher.SeekBar</item>
+        <item name="android:switchStyle">@style/HybridLauncher.Switch</item>
+        <item name="switchStyle">@style/HybridLauncher.Switch</item>
+        <item name="buttonStyle">@style/HybridLauncher.Button</item>
+        <item name="android:buttonStyleToggle">@style/HybridLauncher.Button.Toggle</item>
+    </style>
+
+    <style name="HybridLauncher.SeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/minepb_progress</item>
+        <item name="android:thumb">@drawable/mineknob_on_unfiltered</item>
+        <item name="android:thumbOffset">0dp</item>
+        <item name="android:maxHeight">4dp</item>
+        <item name="android:minHeight">4dp</item>
+    </style>
+
+    <style name="HybridLauncher.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="track">@drawable/mineknob_track_mask_unfiltered</item>
+        <item name="trackTint">@color/mineknob_track_tint</item>
+        <item name="trackTintMode">multiply</item>
+        <item name="android:thumb">@drawable/mineknob_switch</item>
+        <item name="switchMinWidth">40dp</item>
+    </style>
+
+    <style name="HybridLauncher.Button" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/button_flat</item>
+    </style>
+
+    <style name="HybridLauncher.Button.Toggle" parent="HybridLauncher.Button">
+        <item name="android:background">@drawable/button_flat_toggle</item>
+    </style>
+
+
+    <style name="LauncherFragment_Divider">
+        <item name="android:layout_width">@dimen/padding_tiny</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:background">@color/divider</item>
+    </style>
+
+    <style name="LauncherMenuButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/primary_text</item>
+    </style>
+
+    <style name="LauncherMenuButton.Universal" parent="LauncherMenuButton">
+        <item name="android:layout_height">@dimen/_66sdp</item>
+    </style>
+
+    <style name="ThickDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/_1sdp</item>
+        <item name="android:background">?android:attr/listDivider</item>
+    </style>
+
+    <item name="dimension_tracker" type="id" />
+    <style name="DimensionTracker">
+        <item name="android:id">@id/dimension_tracker</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+    </style>
+</resources>

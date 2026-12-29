@@ -2,7 +2,7 @@
 
 <a href="./README_RU.md">Readme на русском</a>
 
-<img src="./app_mojo/src/main/assets/mojo.png" align="left" width="150" height="150" alt="Hybrid Launcher logo">
+<img src="./app_hybrid/src/main/assets/hybrid.png" align="left" width="150" height="150" alt="Hybrid Launcher logo">
 
 [![Android CI](https://github.com/VortexXD555/Hybrid-Launcher/workflows/Android%20CI/badge.svg)](https://github.com/VortexXD555/Hybrid-Launcher/actions)
 
@@ -12,7 +12,7 @@
 
 ## Navigation
 - [Introduction](#introduction)
-- [Getting MojoLauncher](#getting-mojolauncher)
+- [Getting HybridLauncher](#getting-mojolauncher)
 - [Building](#building) 
 - [Current roadmap](#current-roadmap) 
 - [License](#license) 
@@ -20,18 +20,18 @@
 - [Credits & Third party components and their licenses](#credits--third-party-components-and-their-licenses-if-available)
 
 ## Introduction 
-* MojoLauncher is a Minecraft: Java Edition launcher for Android based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)
+* Hybrid Launcher is a Minecraft: Java Edition launcher for Android based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)
 * This launcher can launch almost all available Minecraft versions ranging from rd-132211 to 26.x snapshots (including Combat Test versions). 
 * Modding via Forge and Fabric are also supported. 
 
-## Getting MojoLauncher
+## Getting HybridLauncher
 
-You can get MojoLauncher via four methods:
+You can get HybridLauncher via four methods:
 
 1. You can get the prebuilt app from the [releases section](http://github.com/mojolauncher/mojolauncher/releases).
 
 2. You can get it from Google Play by clicking on this badge:
-[![Google Play](https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png)](https://play.google.com/store/apps/details?id=git.artdeell.mjlaunch)
+[![Google Play](https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png)](https://play.google.com/store/apps/details?id=git.vortex.hybridlauncher)
 
 3. You can get early builds from [Github Actions](http://github.com/mojolauncher/mojolauncher/actions).
 
@@ -39,11 +39,11 @@ You can get MojoLauncher via four methods:
 ## Building   
 * Build the launcher (it will automatically download all required components)
 ```
-./gradlew :app_mojo:assembleDebug
+./gradlew :app_hybrid:assembleDebug
 ```
 If you are building on Windows:
 * Replace `./gradlew` with `.\gradlew.bat`
-* Make sure `mojoexec`, `sdl`, `glfw` are symlinked into `app_mojo/src/main/jni/`
+* Make sure `mojoexec`, `sdl`, `glfw` are symlinked into `app_hybrid/src/main/jni/`
 
 ## Current roadmap
 - [x] Instance system in favor of profiles

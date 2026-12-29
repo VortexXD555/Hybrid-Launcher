@@ -34,7 +34,7 @@ jobs:
           workflow: android.yml
           workflow_conclusion: success
           name: output-aar
-          path: app_mojo/libs
+          path: app_hybrid/libs
 
       - name: Get Mesa
         uses: dawidd6/action-download-artifact@v6  
@@ -46,7 +46,7 @@ jobs:
           workflow_conclusion: success
           branch: mojo/26.3
           name: mesa-aar
-          path: app_mojo/libs
+          path: app_hybrid/libs
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -69,24 +69,24 @@ jobs:
       - name: Build Publishing .aab
         if: github.repository_owner == 'MojoLauncher' && github.ref_name == 'v3_openjdk'
         run: |
-          gradle :app_mojo:bundleFullGplay
-          mv app_mojo/build/outputs/bundle/fullGplay/app_mojo-full-gplay.aab out/app-gplay.aab
+          gradle :app_hybrid:bundleFullGplay
+          mv app_hybrid/build/outputs/bundle/fullGplay/app_hybrid-full-gplay.aab out/app-gplay.aab
 
       - name: Build Debug .apk
         run: |
           # Build the launcher
-          gradle :app_mojo:assembleFullDebug
-          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/app-debug-full.apk
+          gradle :app_hybrid:assembleFullDebug
+          mv app_hybrid/build/outputs/apk/full/debug/app_hybrid-full-debug.apk out/app-debug-full.apk
 
       - name: Build Debug .apk (No runtime)
         run: |
-          gradle :app_mojo:assembleNoruntimeDebug
-          mv app_mojo/build/outputs/apk/noruntime/debug/app_mojo-noruntime-debug.apk out/app-debug-noruntime.apk
+          gradle :app_hybrid:assembleNoruntimeDebug
+          mv app_hybrid/build/outputs/apk/noruntime/debug/app_hybrid-noruntime-debug.apk out/app-debug-noruntime.apk
       - name: Build Nightly Release .apk
         if: github.repository_owner == 'MojoLauncher' && github.ref_name == 'v3_openjdk'
         run: |
-          gradle :app_mojo:assembleFullPubRelease
-          mv app_mojo/build/outputs/apk/full/pubRelease/app_mojo-full-pubRelease.apk out/MojoLauncher-release.apk
+          gradle :app_hybrid:assembleFullPubRelease
+          mv app_hybrid/build/outputs/apk/full/pubRelease/app_hybrid-full-pubRelease.apk out/HybridLauncher-release.apk
       - name: Gen md5sums
         run: |
           md5sum out/app-debug-full.apk > out/app-debug-full.md5
@@ -108,14 +108,14 @@ jobs:
         if: github.repository_owner == 'MojoLauncher' && github.ref_name == 'v3_openjdk'
         uses: softprops/action-gh-release@v3
         with:
-          name: MojoLauncher Nightly Builds
+          name: HybridLauncher Nightly Builds
           prerelease: true
           tag_name: nightly
           body: |
-            MojoLauncher nightly build.
+            HybridLauncher nightly build.
             Commit hash: ${{ github.sha }}
           files: |
-            out/MojoLauncher-release.apk
+            out/HybridLauncher-release.apk
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
@@ -129,7 +129,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_JSON }}
-          packageName: git.artdeell.mjlaunch
+          packageName: git.vortex.hybridlauncher
           releaseFiles: out/app-gplay.aab
           track: internal
           inAppUpdatePriority: 5
