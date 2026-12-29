@@ -103,7 +103,7 @@ public final class HybridTools {
                                 Toast.makeText(activity, "Could not share log: " + e.getMessage(), Toast.LENGTH_LONG).show();
                             }
                         })
-                        .setNegativeButton(android.R.string.close, null)
+                        .setNegativeButton("Close", null)
                         .show();
             });
         }, null);
@@ -311,7 +311,7 @@ public final class HybridTools {
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle("Mods (tap to toggle, long-press to delete)")
                 .setView(list)
-                .setNegativeButton(android.R.string.close, null)
+                .setNegativeButton("Close", null)
                 .create();
         list.setOnItemClickListener((parent, view, position, id) -> {
             File mod = mods.get(position);
