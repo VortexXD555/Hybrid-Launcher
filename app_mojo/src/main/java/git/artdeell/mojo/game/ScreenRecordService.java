@@ -131,13 +131,39 @@ public class ScreenRecordService extends Service {
             stopSelf();
             return;
         }
-        mProjection = projectionManager.getMediaProjection(resultCode, resultData);
-        mProjection.registerCallback(new MediaProjection.Callback() {
-            @Override
-            public void onStop() {
-                stopRecording();
+
+        // Android 14+ refuses getMediaProjection() unless a mediaProjection
+        // foreground service is already running, so announce the foreground
+        // service FIRST (also satisfies the startForegroundService deadline).
+        Notification notification = buildNotification(outputFile.getName());
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
             }
-        }, null);
+        } catch (Exception e) {
+            Log.e("ScreenRecordService", "Failed to enter foreground", e);
+            stopSelf();
+            return;
+        }
+
+        try {
+            mProjection = projectionManager.getMediaProjection(resultCode, resultData);
+            mProjection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    stopRecording();
+                }
+            }, null);
+        } catch (Exception e) {
+            Log.e("ScreenRecordService", "Failed to get MediaProjection", e);
+            cleanupProjection();
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            stopSelf();
+            return;
+        }
 
         try {
             mRecorder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -160,19 +186,11 @@ public class ScreenRecordService extends Service {
         } catch (Exception e) {
             Log.e("ScreenRecordService", "Failed to prepare MediaRecorder", e);
             cleanupProjection();
+            stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
             return;
         }
 
-        // On Android 14+ the mediaProjection foreground-service type must be
-        // announced before the virtual display is created.
-        Notification notification = buildNotification(outputFile.getName());
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
-        }
 
         try {
             mVirtualDisplay = mProjection.createVirtualDisplay(
