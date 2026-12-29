@@ -239,6 +239,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         // setup the view behavior
         dialog.setOnShowListener(dialogInterface -> {
             Spinner mProjectTypeSpinner = dialog.findViewById(R.id.search_mod_project_type_spinner);
+            Spinner mLoaderSpinner = dialog.findViewById(R.id.search_mod_loader_spinner);
             TextView mSelectedVersion = dialog.findViewById(R.id.search_mod_selected_mc_version_textview);
             Button mSelectVersionButton = dialog.findViewById(R.id.search_mod_mc_version_button);
             Button mApplyButton = dialog.findViewById(R.id.search_mod_apply_filters);
@@ -261,6 +262,23 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
                 }
             }
 
+            String[] loaderLabels = {"Auto (instance loader)", "Any loader", "Fabric", "Forge", "NeoForge", "Quilt"};
+            String[] loaderValues = {null, "", "fabric", "forge", "neoforge", "quilt"};
+            if (mLoaderSpinner != null) {
+                ArrayAdapter<String> loaderAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, loaderLabels);
+                mLoaderSpinner.setAdapter(loaderAdapter);
+                int loaderSelection = 0;
+                if (mSearchFilters.loader != null) {
+                    for (int i = 0; i < loaderValues.length; i++) {
+                        if (loaderValues[i] != null && loaderValues[i].equals(mSearchFilters.loader)) {
+                            loaderSelection = i;
+                            break;
+                        }
+                    }
+                }
+                mLoaderSpinner.setSelection(loaderSelection);
+            }
+
             // Setup the expendable list behavior
             mSelectVersionButton.setOnClickListener(v -> VersionSelectorDialog.open(v.getContext(), true, (id, snapshot)-> mSelectedVersion.setText(id)));
 
@@ -273,6 +291,9 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
                     String selectedType = typeValues[mProjectTypeSpinner.getSelectedItemPosition()];
                     mSearchFilters.projectType = selectedType;
                     mSearchFilters.isModpack = "modpack".equals(selectedType);
+                }
+                if (mLoaderSpinner != null) {
+                    mSearchFilters.loader = loaderValues[mLoaderSpinner.getSelectedItemPosition()];
                 }
                 mSearchFilters.mcVersion = mSelectedVersion.getText().toString();
                 searchMods(mSearchEditText.getText().toString());

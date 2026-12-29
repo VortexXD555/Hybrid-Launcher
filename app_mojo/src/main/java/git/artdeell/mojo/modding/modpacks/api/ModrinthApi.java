@@ -76,11 +76,11 @@ public class ModrinthApi implements ModpackApi{
         if(mcVersion != null && !mcVersion.isEmpty())
             facetString.append(String.format(",[\"versions:%s\"]", mcVersion));
         String loader = searchFilters.loader;
-        if((loader == null || loader.isEmpty())
-                && ("mod".equals(projectType) || "modpack".equals(projectType))) {
+        boolean loaderRelevant = "mod".equals(projectType) || "modpack".equals(projectType);
+        if(loader == null && loaderRelevant) {
             loader = deriveSelectedLoader();
         }
-        if(loader != null && !loader.isEmpty())
+        if(loaderRelevant && loader != null && !loader.isEmpty())
             facetString.append(String.format(",[\"categories:%s\"]", loader));
         facetString.append("]");
         params.put("facets", facetString.toString());

@@ -48,6 +48,7 @@
     <color name="glass_selected_start">#4D7C5CFF</color>
     <color name="glass_selected_end">#4D22D3C5</color>
     <color name="wallpaper_scrim">#990B0D14</color>
+    <color name="glass_dialog_fill">#F2151926</color>
 
     <!-- Ember theme -->
     <color name="ember_background">#160B08</color>
