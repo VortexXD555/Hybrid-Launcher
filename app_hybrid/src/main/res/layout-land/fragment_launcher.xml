@@ -233,21 +233,14 @@
 							android:text="Tools" />
 					</LinearLayout>
 
-					<LinearLayout
-						android:id="@+id/change_skin_button"
-						style="@style/HomeMenuTile"
-						android:layout_marginStart="6dp">
-
-						<ImageView
-							android:layout_width="30dp"
-							android:layout_height="30dp"
-							android:contentDescription="@null"
-							android:src="@android:drawable/ic_menu_gallery" />
-
-						<TextView
-							style="@style/HomeMenuTileLabel"
-							android:text="Change Skin" />
-					</LinearLayout>
+					<com.kdt.mcgui.MineButton
+						android:id="@+id/play_tile_button"
+						android:layout_width="0dp"
+						android:layout_height="92dp"
+						android:layout_weight="1"
+						android:layout_marginStart="6dp"
+						android:textAllCaps="true"
+						android:text="@string/main_play" />
 				</LinearLayout>
 			</LinearLayout>
 		</ScrollView>

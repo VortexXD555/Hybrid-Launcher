@@ -64,7 +64,7 @@ public class MainMenuFragment extends Fragment {
         View mModrinthButton = view.findViewById(R.id.modrinth_button);
         View mSkinManagerButton = view.findViewById(R.id.skin_manager_button);
         View mToolsButton = view.findViewById(R.id.tools_button);
-        View mChangeSkinButton = view.findViewById(R.id.change_skin_button);
+        Button mPlayTileButton = view.findViewById(R.id.play_tile_button);
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
@@ -92,8 +92,10 @@ public class MainMenuFragment extends Fragment {
         if (mSkinManagerButton != null) {
             mSkinManagerButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
-        if (mChangeSkinButton != null) {
-            mChangeSkinButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        if (mPlayTileButton != null) {
+            mPlayTileButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+            mPlayTileButton.setBackgroundResource(R.drawable.bg_home_play);
+            mPlayTileButton.setTextColor(Color.WHITE);
         }
         if (mToolsButton != null) {
             mToolsButton.setOnClickListener(v -> {
