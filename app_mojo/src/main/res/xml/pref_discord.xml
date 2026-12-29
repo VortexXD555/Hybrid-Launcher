@@ -11,6 +11,7 @@
             android:summary="@string/discord_presence_summary"
             android:title="@string/discord_presence_title" />
         <androidx.preference.EditTextPreference
+            android:defaultValue="1587513145017114697"
             android:dialogTitle="@string/discord_app_id_title"
             android:key="discordPresenceAppId"
             android:summary="@string/discord_app_id_summary"

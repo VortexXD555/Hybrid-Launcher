@@ -62,6 +62,10 @@ public final class DiscordPresence {
     private static final long BIND_TIMEOUT_MS = 5_000L;
     private static final int MAX_FIELD = 120;
 
+    // Hybrid Launcher's own Discord application (public identifier, not a secret).
+    // Used until the user pastes their own Application ID in Settings > Discord.
+    private static final long DEFAULT_APP_ID = 1587513145017114697L;
+
     private static final Object LOCK = new Object();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -184,14 +188,17 @@ public final class DiscordPresence {
 
     private static long readAppId() {
         SharedPreferences p = prefs();
-        if (p == null) return 0;
-        String raw = p.getString("discordPresenceAppId", "");
-        if (raw == null) return 0;
-        try {
-            return Long.parseLong(raw.trim());
-        } catch (NumberFormatException e) {
-            return 0;
+        if (p != null) {
+            String raw = p.getString("discordPresenceAppId", "");
+            if (raw != null) {
+                try {
+                    long parsed = Long.parseLong(raw.trim());
+                    if (parsed > 0) return parsed;
+                } catch (NumberFormatException ignored) {
+                }
+            }
         }
+        return DEFAULT_APP_ID;
     }
 
     // ------------------------------------------------------------- connection
