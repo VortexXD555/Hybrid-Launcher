@@ -31,15 +31,15 @@
     <color name="midnight_text_secondary">#9FB0C9</color>
     <color name="midnight_accent">#5B8DEF</color>
 
-    <!-- Home screen redesign palette: dark navy + violet/teal -->
+    <!-- Home screen redesign palette: dark navy + purple/pink (home_violet = purple, home_teal = pink) -->
     <color name="home_bg">#070B16</color>
     <color name="home_surface">#0D1526</color>
     <color name="home_card">#131E33</color>
     <color name="home_card_stroke">#26324D</color>
     <color name="home_text">#EEF2FB</color>
     <color name="home_text_dim">#93A4C4</color>
-    <color name="home_violet">#7C5CFF</color>
-    <color name="home_teal">#2DD4BF</color>
+    <color name="home_violet">#9333EA</color>
+    <color name="home_teal">#EC4899</color>
 
     <!-- Ember theme -->
     <color name="ember_background">#160B08</color>
@@ -49,17 +49,17 @@
     <color name="ember_text_secondary">#C9A189</color>
     <color name="ember_accent">#E07A45</color>
 
-    <!-- Hybrid Launcher default "Aurora" Material 3 palette -->
+    <!-- Hybrid Launcher default "Aurora" Material 3 palette: purple accent, pink secondary -->
     <color name="hybrid_bg">#0B0E16</color>
     <color name="hybrid_surface">#121624</color>
     <color name="hybrid_surface_variant">#1E2536</color>
     <color name="hybrid_card">#1A2133</color>
     <color name="hybrid_text">#E6E9F4</color>
     <color name="hybrid_text_dim">#A7B0C4</color>
-    <color name="hybrid_accent">#7C5CFF</color>
-    <color name="hybrid_accent_container">#2C2154</color>
+    <color name="hybrid_accent">#9333EA</color>
+    <color name="hybrid_accent_container">#3B0D5C</color>
     <color name="hybrid_on_accent">#FFFFFF</color>
-    <color name="hybrid_secondary">#2DD4BF</color>
-    <color name="hybrid_outline">#39415A</color>
-    <color name="hybrid_highlight">#C9B8FF</color>
+    <color name="hybrid_secondary">#EC4899</color>
+    <color name="hybrid_outline">#4A3560</color>
+    <color name="hybrid_highlight">#E9B8FF</color>
 </resources>

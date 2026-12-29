@@ -2,7 +2,7 @@
 <resources>
     <!--
         Hybrid Launcher theme system (Material 3).
-        - HybridLauncher           : default "Aurora" dark theme (violet / teal)
+        - HybridLauncher           : default "Aurora" dark theme (purple / pink)
         - HybridLauncher.Midnight  : cool blue dark theme
         - HybridLauncher.Ember     : warm amber dark theme
         The hl* attributes are read by the launcher's custom views so they adapt
@@ -20,7 +20,7 @@
         <item name="colorOnPrimaryContainer">#E4DDFF</item>
         <item name="colorSecondary">@color/hybrid_secondary</item>
         <item name="colorOnSecondary">#003731</item>
-        <item name="colorSecondaryContainer">#004F45</item>
+        <item name="colorSecondaryContainer">#5C0F3E</item>
         <item name="colorOnSecondaryContainer">#6FF2DC</item>
         <item name="colorTertiary">#FFB259</item>
         <item name="colorOnTertiary">#4A2500</item>
