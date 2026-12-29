@@ -159,6 +159,7 @@ public class LauncherActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mojo_ui);
+        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.home_bg));
         boolean reduceMotion = false;
         try {
             reduceMotion = LauncherPreferences.DEFAULT_PREF != null

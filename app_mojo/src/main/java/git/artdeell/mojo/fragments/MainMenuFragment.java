@@ -80,7 +80,13 @@ public class MainMenuFragment extends Fragment {
         if (mPlayButton != null) {
             mPlayButton.setBackgroundResource(R.drawable.bg_home_play);
             mPlayButton.setTextColor(Color.WHITE);
-            mPlayButton.setTextSize(18f);
+            mPlayButton.setTextSize(20f);
+        }
+        View accountSpinner = view.findViewById(R.id.account_spinner);
+        if (accountSpinner != null) {
+            // The spinner paints its own brown bar by default; in the skin panel
+            // it should sit transparently on the panel background.
+            accountSpinner.setBackgroundColor(Color.TRANSPARENT);
         }
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
@@ -142,18 +148,6 @@ public class MainMenuFragment extends Fragment {
     private void updateSkinPanelLabels() {
         View root = getView();
         if (root == null) return;
-        TextView usernameText = root.findViewById(R.id.skin_username_text);
-        if (usernameText != null) {
-            String name = "Player";
-            try {
-                Account account = Accounts.getCurrent();
-                if (account != null && account.username != null && !account.username.isEmpty()) {
-                    name = account.username;
-                }
-            } catch (Exception ignored) {
-            }
-            usernameText.setText(name);
-        }
         TextView modelLabel = root.findViewById(R.id.skin_model_label);
         if (modelLabel != null) {
             boolean slim = false;
