@@ -174,11 +174,11 @@ public class DownloadUtils {
      */
     public static boolean pingInjectorUrl(String url) {
         try {
-            HttpURLConnection urlConnection = (HttpURLConnection) new URL("https", url, "/").openConnection();
-            urlConnection.setRequestMethod("HEAD");
-            urlConnection.setConnectTimeout(2000);
-            urlConnection.setReadTimeout(500);
-            urlConnection.setDoInput(false);
+            // url is a full authlib-injector API root, e.g. https://authserver.ely.by/api/authlib-injector
+            HttpURLConnection urlConnection = (HttpURLConnection) new URL(url).openConnection();
+            urlConnection.setRequestMethod("GET");
+            urlConnection.setConnectTimeout(5000);
+            urlConnection.setReadTimeout(5000);
             urlConnection.setDoOutput(false);
             urlConnection.setRequestProperty("User-Agent", "HybridLauncher-Ping/1.0");
             urlConnection.connect();

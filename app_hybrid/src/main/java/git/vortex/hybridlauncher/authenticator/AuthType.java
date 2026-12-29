@@ -19,7 +19,7 @@ public enum AuthType {
     ELY_BY(
             ElyByBackgroundLogin.CREATOR,
             R.drawable.ic_auth_elyby,
-            "ely.by",
+            "https://authserver.ely.by/api/authlib-injector",
             "http://skinsystem.ely.by/skins/%s.png"
     ),
     @SerializedName("local")
