@@ -202,7 +202,10 @@ public final class SkinPreviewHelper {
     private static String packMetaForVersion(String versionId) {
         int format = packFormatForVersion(versionId);
         // min/max range keeps the pack loadable on 1.21.4+; older versions ignore it and use pack_format.
+        // supported_formats (1.20.2+) and min/max_format (1.21.9+) accept any version, so the pack
+        // is never marked incompatible even where the exact pack_format table above is off.
         return "{\"pack\":{\"pack_format\":" + format
+                + ",\"supported_formats\":{\"min_inclusive\":0,\"max_inclusive\":9999}"
                 + ",\"min_format\":0,\"max_format\":9999"
                 + ",\"description\":\"Hybrid Launcher Custom Skin\"}}";
     }
