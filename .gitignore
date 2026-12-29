@@ -10,6 +10,3 @@ app_hybrid/.cxx/
 .vs/
 /curseforge_key.txt
 /app_hybrid/libs/ltw-release.aar
-
-# Signing keys (secrets - do not commit)
-app_hybrid/*.jks
