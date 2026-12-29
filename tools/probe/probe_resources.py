@@ -185,6 +185,35 @@ for jf in JAVA.rglob("*.java"):
         if not ok and not imp.endswith((".R", ".BuildConfig")):
             fail(f"unresolved import {imp} in {rel(jf)}")
 
+# ---------- 7. attributes must be declared by the app or an allowlisted library attr ----------
+# aapt2 hard-fails on an undeclared attribute used as a style item or a ?attr/ reference
+# (this is how an undeclared colorBackground broke the build). Library attrs are listed in
+# tools/probe/library_attrs.txt, verified against material-components 1.12.0 and androidx.
+ALLOW = set()
+allow_file = ROOT / "tools/probe/library_attrs.txt"
+if allow_file.exists():
+    ALLOW = {l.strip() for l in allow_file.read_text().splitlines() if l.strip() and not l.startswith("#")}
+else:
+    fail("tools/probe/library_attrs.txt is missing")
+app_attrs = set()
+needed_attrs = {}
+for f in RES.rglob("*.xml"):
+    t = f.read_text(encoding="utf-8", errors="ignore")
+    app_attrs |= set(re.findall(r'<attr[^>]*name="([A-Za-z0-9_]+)"', t))
+    app_attrs |= set(re.findall(r'<declare-styleable name="([A-Za-z0-9_]+)"', t))
+    app_attrs |= set(re.findall(r'<item[^>]*type="id"[^>]*name="([A-Za-z0-9_]+)"', t))
+    app_attrs |= set(re.findall(r'<item[^>]*name="([A-Za-z0-9_]+)"[^>]*type="id"', t))
+    for name in re.findall(r'\?attr/([A-Za-z0-9_]+)', t):
+        needed_attrs.setdefault(name, rel(f))
+    for st in re.findall(r'<style\b.*?</style>', t, re.S):
+        for name in re.findall(r'<item name="([^"]+)"', st):
+            if not name.startswith(("android:", "@")) and ":" not in name:
+                needed_attrs.setdefault(name, rel(f))
+for name, where in sorted(needed_attrs.items()):
+    if name in app_attrs or name in ALLOW:
+        continue
+    fail(f"attribute '{name}' used in {where} is not declared by the app or in library_attrs.txt")
+
 # ---------- report ----------
 for w in warnings:
     print("WARN:", w)

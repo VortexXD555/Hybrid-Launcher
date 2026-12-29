@@ -1,0 +1,40 @@
+# Library attributes the app's resources reference (verified against
+# material-components-android 1.12.0, androidx appcompat/core, androidx.preference).
+# Any ?attr/ or unprefixed style item not declared by the app must appear here.
+buttonStyle
+colorAccent
+colorBackgroundFloating
+colorButtonNormal
+colorControlActivated
+colorControlHighlight
+colorError
+colorOnBackground
+colorOnError
+colorOnPrimary
+colorOnPrimaryContainer
+colorOnSecondary
+colorOnSecondaryContainer
+colorOnSurface
+colorOnSurfaceVariant
+colorOnTertiary
+colorOutline
+colorOutlineVariant
+colorPrimary
+colorPrimaryContainer
+colorPrimaryDark
+colorSecondary
+colorSecondaryContainer
+colorSurface
+colorSurfaceVariant
+colorTertiary
+dialogCornerRadius
+preferenceTheme
+seekBarStyle
+selectableItemBackground
+switchMinWidth
+switchStyle
+track
+trackTint
+trackTintMode
+windowActionBar
+windowNoTitle

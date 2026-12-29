@@ -28,7 +28,6 @@
         <item name="colorOnError">#601410</item>
 
         <item name="android:colorBackground">@color/hybrid_bg</item>
-        <item name="colorBackground">@color/hybrid_bg</item>
         <item name="colorOnBackground">@color/hybrid_text</item>
         <item name="colorSurface">@color/hybrid_surface</item>
         <item name="colorOnSurface">@color/hybrid_text</item>
@@ -84,7 +83,6 @@
         <item name="colorOnError">#601410</item>
 
         <item name="android:colorBackground">@color/midnight_background</item>
-        <item name="colorBackground">@color/midnight_background</item>
         <item name="colorOnBackground">@color/midnight_text_primary</item>
         <item name="colorSurface">@color/midnight_surface</item>
         <item name="colorOnSurface">@color/midnight_text_primary</item>
@@ -136,7 +134,6 @@
         <item name="colorOnError">#601410</item>
 
         <item name="android:colorBackground">@color/ember_background</item>
-        <item name="colorBackground">@color/ember_background</item>
         <item name="colorOnBackground">@color/ember_text_primary</item>
         <item name="colorSurface">@color/ember_surface</item>
         <item name="colorOnSurface">@color/ember_text_primary</item>
