@@ -45,6 +45,9 @@ import java.util.Map;
 import git.artdeell.mojo.R;
 
 public class GameRunner {
+    /** True while the game JVM is starting/running; used to block world backup/restore. */
+    public static volatile boolean sGameRunning = false;
+
     /**
      * Optimization mods based on Sodium can mitigate the render distance issue. Check if Sodium
      * or its derivative is currently installed to skip the render distance check.
@@ -334,6 +337,7 @@ public class GameRunner {
 
         String mainClass = versionInfo.mainClass;
 
+        sGameRunning = true;
         try {
             JavaRunner.nativeSetupExit(activity);
             JavaRunner.startJvm(runtime, javaArgList, launchClassPath, mainClass, launchArgs);
@@ -342,9 +346,11 @@ public class GameRunner {
                 builder.setMessage(e.toString(activity)).setPositiveButton(android.R.string.ok, (d, w)->{});
 
             if(LifecycleAwareAlertDialog.haltOnDialog(activity.getLifecycle(), activity, dialogCreator)) {
+                sGameRunning = false;
                 return;
             }
         }
+        sGameRunning = false;
 
         Tools.restartLauncherActivity(activity);
         Tools.fullyExit();

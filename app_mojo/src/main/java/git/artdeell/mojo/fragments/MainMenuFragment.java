@@ -59,6 +59,7 @@ public class MainMenuFragment extends Fragment {
         Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
         Button mModrinthButton = view.findViewById(R.id.modrinth_button);
         Button mSkinManagerButton = view.findViewById(R.id.skin_manager_button);
+        View mToolsButton = view.findViewById(R.id.tools_button);
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
@@ -80,6 +81,17 @@ public class MainMenuFragment extends Fragment {
         }
         if (mSkinManagerButton != null) {
             mSkinManagerButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        }
+        if (mToolsButton != null) {
+            mToolsButton.setOnClickListener(v -> {
+                Instance instance = Instances.loadSelectedInstance();
+                if (instance == null) {
+                    Toast.makeText(requireContext(), R.string.no_instance, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                File logFile = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
+                git.artdeell.mojo.utils.HybridTools.show(requireActivity(), instance.getGameDirectory(), logFile);
+            });
         }
         View mainMenuSkinPreview = view.findViewById(R.id.main_menu_skin_preview);
         if (mainMenuSkinPreview instanceof git.artdeell.mojo.utils.HybridUI.SkinView3D) {

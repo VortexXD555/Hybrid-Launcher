@@ -120,6 +120,14 @@
                 android:drawableStart="@drawable/ic_mojo_full"
                 android:text="SKIN MANAGER"
                 app:layout_constraintTop_toBottomOf="@id/modrinth_button" />
+
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/tools_button"
+                style="@style/LauncherMenuButton.Universal"
+                android:layout_width="match_parent"
+                android:drawableStart="@android:drawable/ic_menu_manage"
+                android:text="TOOLS"
+                app:layout_constraintTop_toBottomOf="@id/skin_manager_button" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
