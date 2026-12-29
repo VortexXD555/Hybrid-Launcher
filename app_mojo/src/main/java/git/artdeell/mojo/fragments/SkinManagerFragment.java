@@ -104,7 +104,6 @@ public class SkinManagerFragment extends Fragment {
                 if (!isAdded()) return;
                 mFetchButton.setEnabled(true);
                 if (success) {
-                    syncSkinResourcePack();
                     Toast.makeText(requireContext(), "Skin downloaded for " + username, Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(requireContext(), "Could not fetch skin for " + username, Toast.LENGTH_SHORT).show();
@@ -143,26 +142,10 @@ public class SkinManagerFragment extends Fragment {
             if (in == null) return;
             IOUtils.copy(in, out);
             out.flush();
-            if (targetFile == mSkinFile) {
-                syncSkinResourcePack();
-            }
             Toast.makeText(context, label + " saved", Toast.LENGTH_SHORT).show();
             refreshPreview();
         } catch (IOException e) {
             Toast.makeText(context, "Failed to save " + label.toLowerCase(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void syncSkinResourcePack() {
-        try {
-            git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
-            if (instance != null && instance.getGameDirectory() != null) {
-                // Generate the pack AND auto-enable it in options.txt so the skin
-                // applies in-game on Play without manual resource-pack enabling.
-                git.artdeell.mojo.utils.SkinPreviewHelper.installSkinResourcePack(
-                        mSkinFile, instance.getGameDirectory(), instance.versionId);
-            }
-        } catch (Exception ignored) {
         }
     }
 

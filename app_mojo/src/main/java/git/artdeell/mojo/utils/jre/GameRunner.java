@@ -12,6 +12,7 @@ import git.artdeell.mojo.Architecture;
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.authenticator.AuthType;
 import git.artdeell.mojo.authenticator.accounts.Account;
 import git.artdeell.mojo.game.renderer.def.Renderers;
 import git.artdeell.mojo.game.renderer.impl.GLESRenderSpec;
@@ -243,9 +244,16 @@ public class GameRunner {
         Runtime runtime = MultiRTUtils.forceReread(pickRuntime(instance, requiredJavaVersion));
 
         // Pre-process specific files
-        // Install + auto-enable the custom-skin resource pack for this instance so the
-        // selected skin shows in-game without the user enabling anything manually.
-        git.artdeell.mojo.utils.SkinPreviewHelper.syncSkinForLaunch(gamedir, versionId);
+        // Skins are no longer applied via a generated resource pack. Remove the
+        // launcher-generated HybridSkin.zip (and its options.txt entry) if present,
+        // then for offline (local) accounts on modded instances install
+        // CustomSkinLoader and copy the selected skin into its LocalSkin folder so
+        // it applies in-game directly. Premium accounts are left untouched.
+        git.artdeell.mojo.utils.SkinPreviewHelper.removeSkinResourcePack(gamedir);
+        boolean skinHandledByMod = false;
+        if (account != null && account.authType == AuthType.LOCAL) {
+            skinHandledByMod = git.artdeell.mojo.utils.CustomSkinLoaderInstaller.syncForLaunch(account, gamedir, versionId);
+        }
         disableSplash(gamedir);
         List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);
 
@@ -305,7 +313,7 @@ public class GameRunner {
         FileUtils.ensureDirectory(lwjglExtractDir);
         javaArgList.add("-Dorg.lwjgl.system.SharedLibraryExtractPath="+lwjglExtractDir.getAbsolutePath());
 
-        addAuthlibInjectorArgs(javaArgList, account);
+        addAuthlibInjectorArgs(javaArgList, account, skinHandledByMod);
         addNoBlocklistArgs(javaArgList);
 
         mergeMoJsonArgs(javaArgList, getMoJsonJvmArgs(versionId));
@@ -387,10 +395,14 @@ public class GameRunner {
         return false;
     }
 
-    private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
+    private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account, boolean skinHandledByMod) {
+        // CustomSkinLoader (modded offline profiles) already applies the skin.
+        if(skinHandledByMod) return;
         String injectorUrl = account.authType.injectorUrl;
         boolean localSkinServer = false;
-        if(injectorUrl == null) {
+        // The local skin server is only for offline (local) accounts; premium
+        // Microsoft/ElyBy accounts must keep their real profile untouched.
+        if(injectorUrl == null && account.authType == AuthType.LOCAL) {
             injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
             localSkinServer = injectorUrl != null;
         }
