@@ -72,6 +72,23 @@ public class GamepadMapperFragment extends Fragment implements
         grabStateSpinner.setAdapter(mGrabStateAdapter);
         grabStateSpinner.setSelection(0);
         grabStateSpinner.setOnItemSelectedListener(this);
+        android.view.View exportButton = view.findViewById(R.id.gamepad_export_button);
+        if (exportButton != null) {
+            exportButton.setOnClickListener(v -> {
+                try {
+                    git.artdeell.mojo.input.gamepad.GamepadMapStore.save();
+                    java.io.File storeFile = new java.io.File(git.artdeell.mojo.Tools.DIR_DATA, "gamepad_map.json");
+                    android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(requireContext(), getString(R.string.storageProviderAuthorities), storeFile);
+                    android.content.Intent sendIntent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    sendIntent.setType("application/json");
+                    sendIntent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                    sendIntent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(android.content.Intent.createChooser(sendIntent, "Export controls"));
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(requireContext(), "Export failed: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
     }
 
     private void createGamepad(InputDevice inputDevice) {

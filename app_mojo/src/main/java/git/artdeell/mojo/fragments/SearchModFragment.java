@@ -34,6 +34,7 @@ import git.artdeell.mojo.R;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.modding.modpacks.ModItemAdapter;
+import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.modding.modpacks.api.CommonApi;
 import git.artdeell.mojo.modding.modpacks.api.ModpackApi;
 import git.artdeell.mojo.modding.modpacks.models.SearchFilters;
@@ -175,7 +176,16 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         };
         ProgressKeeper.addTaskCountListener(mTaskCountListener);
 
-        searchMods(null);
+        Object browsePreset = null;
+        try {
+            browsePreset = ExtraCore.consumeValue("browse_preset_type");
+        } catch (Exception ignored) {
+        }
+        if (browsePreset instanceof String) {
+            switchCategory((String) browsePreset);
+        } else {
+            searchMods(null);
+        }
     }
 
     @Override

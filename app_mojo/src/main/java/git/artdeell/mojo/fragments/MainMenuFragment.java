@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -35,14 +36,56 @@ import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.input.gamepad.GamepadMapStore;
+import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.utils.FileUtils;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+
+    private final ActivityResultLauncher<String[]> mImportControlsLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri == null || getContext() == null) return;
+                final Context importContext = getContext();
+                MojoApplication.sExecutorService.execute(() -> {
+                    try {
+                        File storeFile = new File(Tools.DIR_DATA, "gamepad_map.json");
+                        if (storeFile.exists()) {
+                            File backup = new File(Tools.DIR_DATA, "gamepad_map.json.bak");
+                            try (InputStream in = new FileInputStream(storeFile);
+                                 FileOutputStream out = new FileOutputStream(backup)) {
+                                copyStream(in, out);
+                            }
+                        }
+                        try (InputStream in = importContext.getContentResolver().openInputStream(uri);
+                             FileOutputStream out = new FileOutputStream(storeFile)) {
+                            if (in == null) throw new IOException("Could not open selected file");
+                            copyStream(in, out);
+                        }
+                        GamepadMapStore.load();
+                        Tools.runOnUiThread(() -> Toast.makeText(importContext, "Controls imported", Toast.LENGTH_LONG).show());
+                    } catch (Exception e) {
+                        Tools.runOnUiThread(() -> Toast.makeText(importContext, "Import failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                    }
+                });
+            });
+
+    private static void copyStream(InputStream in, FileOutputStream out) throws IOException {
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = in.read(buffer)) != -1) {
+            out.write(buffer, 0, read);
+        }
+    }
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -186,6 +229,26 @@ public class MainMenuFragment extends Fragment {
             }
             accountChip.setOnClickListener(v -> Tools.swapFragment(
                     requireActivity(), SelectAuthFragment.class, SelectAuthFragment.TAG, null));
+        }
+
+        // Browse shortcuts: preset the category before opening the browser
+        View worldsButton = view.findViewById(R.id.worlds_button);
+        if (worldsButton != null) {
+            worldsButton.setOnClickListener(v -> {
+                ExtraCore.setValue("browse_preset_type", "world");
+                Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null);
+            });
+        }
+        View packsButton = view.findViewById(R.id.packs_button);
+        if (packsButton != null) {
+            packsButton.setOnClickListener(v -> {
+                ExtraCore.setValue("browse_preset_type", "resourcepack");
+                Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null);
+            });
+        }
+        View importControlsButton = view.findViewById(R.id.import_controls_button);
+        if (importControlsButton != null) {
+            importControlsButton.setOnClickListener(v -> mImportControlsLauncher.launch(new String[]{"application/json", "text/plain", "*/*"}));
         }
 
     }

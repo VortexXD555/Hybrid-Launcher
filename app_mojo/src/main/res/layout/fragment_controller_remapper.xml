@@ -61,6 +61,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="48dp" />
+
+        <Button
+            android:id="@+id/gamepad_export_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/padding_medium"
+            android:text="Export controls" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
