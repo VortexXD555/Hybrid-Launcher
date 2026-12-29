@@ -40,6 +40,14 @@
     <color name="home_text_dim">#8B93A7</color>
     <color name="home_violet">#7C5CFF</color>
     <color name="home_teal">#22D3C5</color>
+    <!-- Frosted glass system -->
+    <color name="glass_fill">#1AFFFFFF</color>
+    <color name="glass_fill_strong">#2EFFFFFF</color>
+    <color name="glass_border">#38FFFFFF</color>
+    <color name="glass_border_strong">#59FFFFFF</color>
+    <color name="glass_selected_start">#4D7C5CFF</color>
+    <color name="glass_selected_end">#4D22D3C5</color>
+    <color name="wallpaper_scrim">#990B0D14</color>
 
     <!-- Ember theme -->
     <color name="ember_background">#160B08</color>

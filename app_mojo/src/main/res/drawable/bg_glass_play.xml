@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLAY button: solid violet-to-teal gradient, 20dp corners -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <gradient
+        android:startColor="@color/home_violet"
+        android:endColor="@color/home_teal"
+        android:angle="0" />
+</shape>

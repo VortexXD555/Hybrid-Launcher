@@ -160,13 +160,37 @@ public class MainMenuFragment extends Fragment {
         if (navSkins != null) {
             navSkins.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
-        View navTools = view.findViewById(R.id.nav_tools);
-        if (navTools != null) {
-            navTools.setOnClickListener(v -> Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null));
-        }
         View navSettings = view.findViewById(R.id.nav_settings);
         if (navSettings != null) {
             navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
+        }
+
+        // Frosted glass backdrop (no-op on the portrait layout, which has no such view)
+        git.artdeell.mojo.utils.WallpaperHelper.applyTo(view.findViewById(R.id.wallpaper_bg));
+
+        // Account chip at the bottom of the rail: skin head + current account name
+        View accountChip = view.findViewById(R.id.account_chip);
+        if (accountChip != null) {
+            try {
+                Account currentAccount = Accounts.getCurrent();
+                TextView chipName = view.findViewById(R.id.account_chip_name);
+                if (chipName != null && currentAccount != null && currentAccount.username != null) {
+                    chipName.setText(currentAccount.username);
+                }
+                ImageView chipHead = view.findViewById(R.id.account_chip_head);
+                if (chipHead != null) {
+                    File chipSkinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+                    if (chipSkinFile.exists()) {
+                        Bitmap chipSkinBitmap = BitmapFactory.decodeFile(chipSkinFile.getAbsolutePath());
+                        if (chipSkinBitmap != null) {
+                            chipHead.setImageBitmap(git.artdeell.mojo.utils.SkinPreviewHelper.renderHead(chipSkinBitmap));
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            accountChip.setOnClickListener(v -> Tools.swapFragment(
+                    requireActivity(), SelectAuthFragment.class, SelectAuthFragment.TAG, null));
         }
 
         updateSkinPanelLabels();
