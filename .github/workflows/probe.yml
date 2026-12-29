@@ -1,0 +1,28 @@
+name: Resource Probe
+
+# Fast, SDK-free check of the Android resources (runs in seconds).
+# Catches malformed XML, missing home-screen IDs/resources, portrait/landscape
+# control mismatches and stale package names before the full Gradle build.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run resource probe
+        run: python3 tools/probe/probe_resources.py
