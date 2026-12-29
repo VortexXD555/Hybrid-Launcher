@@ -1,6 +1,9 @@
 package git.artdeell.mojo.fragments;
 
 import android.media.MediaPlayer;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.AudioAttributes;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.KeyEvent;
@@ -14,6 +17,7 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -30,6 +34,8 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 
 import git.artdeell.mojo.MojoApplication;
@@ -39,9 +45,12 @@ import git.artdeell.mojo.utils.WallpaperHelper;
 
 /**
  * In-launcher song search and playback (Settings &gt; Music &gt; Search and
- * play songs). Searches the public JioSaavn catalogue through the saavn.dev
- * API and streams the chosen track with MediaPlayer. Playback is separate
- * from the launcher background-music loop (musicEnabled/musicVolume).
+ * play songs). Searches the public Deezer catalogue (no login needed),
+ * shows the album artwork next to every result and streams the track
+ * preview with MediaPlayer. Playback is separate from the launcher
+ * background-music loop (musicEnabled/musicVolume). Full songs are not
+ * available through any free public API (Spotify included), so playback
+ * is the official 30-second preview stream Deezer returns per track.
  */
 public class MusicPlayerFragment extends Fragment {
 
@@ -52,6 +61,8 @@ public class MusicPlayerFragment extends Fragment {
         String artist;
         int durationSec;
         String url;
+        String artUrl;
+        String artBigUrl;
     }
 
     private EditText mSearchInput;
@@ -64,9 +75,12 @@ public class MusicPlayerFragment extends Fragment {
 
     private final List<Song> mSongs = new ArrayList<>();
     private SongAdapter mAdapter;
+    private ImageView mNowArt;
     private MediaPlayer mPlayer;
     private Song mCurrentSong;
     private boolean mPrepared;
+    private final List<String> mPlayUrls = new ArrayList<>();
+    private int mUrlIndex;
 
     public MusicPlayerFragment() {
         super(R.layout.fragment_music_player);
@@ -83,6 +97,7 @@ public class MusicPlayerFragment extends Fragment {
         mProgress = view.findViewById(R.id.music_progress);
         mResultsList = view.findViewById(R.id.music_results);
         mNowTitle = view.findViewById(R.id.music_now_title);
+        mNowArt = view.findViewById(R.id.music_now_art);
         mPlayPauseButton = view.findViewById(R.id.music_play_pause_button);
         mStopButton = view.findViewById(R.id.music_stop_button);
 
@@ -142,42 +157,40 @@ public class MusicPlayerFragment extends Fragment {
     }
 
     private static List<Song> searchSongs(String query) throws Exception {
-        // Primary: JioSaavn's own search API (full-song URLs when decryptable,
-        // 30s previews otherwise). Fallback: iTunes previews (reliable).
+        // Primary: Deezer's public catalogue API (no login/key needed):
+        // search results with album artwork and a playable preview stream
+        // per track. Fallback: iTunes Search API (also artwork + previews).
         try {
-            List<Song> songs = searchJioSaavn(query);
+            List<Song> songs = searchDeezer(query);
             if (!songs.isEmpty()) return songs;
         } catch (Exception ignored) {
         }
         return searchItunes(query);
     }
 
-    private static List<Song> searchJioSaavn(String query) throws Exception {
-        String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
-        URL url = new URL("https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&q="
-                + encoded + "&p=1&n=20");
+    private static List<Song> searchDeezer(String query) throws Exception {
+        String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name()).replace("+", "%20");
+        URL url = new URL("https://api.deezer.com/search?q=" + encoded + "&limit=25");
         String body = httpGet(url);
         JSONObject root = new JSONObject(body);
-        JSONArray results = root.optJSONArray("results");
+        JSONArray data = root.optJSONArray("data");
         List<Song> songs = new ArrayList<>();
-        if (results == null) return songs;
-        for (int i = 0; i < results.length(); i++) {
-            JSONObject item = results.optJSONObject(i);
+        if (data == null) return songs;
+        for (int i = 0; i < data.length(); i++) {
+            JSONObject item = data.optJSONObject(i);
             if (item == null) continue;
             Song song = new Song();
-            song.title = item.optString("song", item.optString("title", ""));
-            song.artist = item.optString("primary_artists", "");
-            song.durationSec = parseIntSafe(item.optString("duration", "0"));
-            song.url = decryptSaavnUrl(item.optString("encrypted_media_url", ""));
-            if (song.url != null && "true".equals(item.optString("320kbps", ""))
-                    && song.url.endsWith("_96.mp4")) {
-                song.url = song.url.substring(0, song.url.length() - "_96.mp4".length()) + "_320.mp4";
+            song.title = item.optString("title", "");
+            JSONObject artist = item.optJSONObject("artist");
+            song.artist = artist != null ? artist.optString("name", "") : "";
+            song.durationSec = item.optInt("duration", 0);
+            song.url = item.optString("preview", "");
+            JSONObject album = item.optJSONObject("album");
+            if (album != null) {
+                song.artUrl = album.optString("cover_medium", "");
+                song.artBigUrl = album.optString("cover_big", "");
             }
-            if (song.url == null) {
-                String preview = item.optString("media_preview_url", "");
-                song.url = preview.isEmpty() ? null : preview;
-            }
-            if (song.title.isEmpty() || song.url == null) continue;
+            if (song.title.isEmpty() || song.url.isEmpty()) continue;
             songs.add(song);
         }
         return songs;
@@ -199,6 +212,12 @@ public class MusicPlayerFragment extends Fragment {
             song.artist = item.optString("artistName", "");
             song.durationSec = item.optInt("trackTimeMillis", 0) / 1000;
             song.url = item.optString("previewUrl", "");
+            String art = item.optString("artworkUrl100", "");
+            if (art.contains("100x100bb.jpg")) {
+                art = art.replace("100x100bb.jpg", "600x600bb.jpg");
+            }
+            song.artUrl = art;
+            song.artBigUrl = art;
             if (song.title.isEmpty() || song.url.isEmpty()) continue;
             songs.add(song);
         }
@@ -224,27 +243,28 @@ public class MusicPlayerFragment extends Fragment {
         }
     }
 
-    /**
-     * JioSaavn encrypts media URLs with a repeating 4-char XOR (key below)
-     * over the base64 text. Returns the plain http(s) URL, or null when the
-     * value does not decrypt to one (caller then falls back to the preview).
-     */
-    private static String decryptSaavnUrl(String encrypted) {
-        if (encrypted == null || encrypted.isEmpty()) return null;
-        try {
-            String key = "3836313835303933";
-            StringBuilder sb = new StringBuilder(encrypted.length());
-            for (int i = 0; i < encrypted.length(); i += 4) {
-                int end = Math.min(i + 4, encrypted.length());
-                for (int j = i; j < end; j++) {
-                    sb.append((char) (encrypted.charAt(j) ^ key.charAt(j - i)));
-                }
+    private static byte[] httpGetBytes(URL url) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestMethod("GET");
+        connection.setRequestProperty("User-Agent",
+                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 HybridLauncher/1.0");
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(15000);
+        int status = connection.getResponseCode();
+        if (status < 200 || status >= 300) {
+            connection.disconnect();
+            throw new IllegalStateException("HTTP " + status);
+        }
+        try (InputStream in = connection.getInputStream()) {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int read;
+            while ((read = in.read(chunk)) != -1) {
+                buffer.write(chunk, 0, read);
             }
-            byte[] decoded = android.util.Base64.decode(sb.toString(), android.util.Base64.DEFAULT);
-            String url = new String(decoded, StandardCharsets.UTF_8);
-            return url.startsWith("http") ? url : null;
-        } catch (Exception e) {
-            return null;
+            return buffer.toByteArray();
+        } finally {
+            connection.disconnect();
         }
     }
 
@@ -269,30 +289,50 @@ public class MusicPlayerFragment extends Fragment {
     // ------------------------------------------------------------- playback
 
     private void playSong(Song song) {
-        if (song == null || song.url == null) return;
+        if (song == null || song.url == null || song.url.isEmpty()) return;
+        mCurrentSong = song;
+        mPlayUrls.clear();
+        mPlayUrls.add(song.url);
+        mUrlIndex = 0;
+        mPrepared = false;
+        mNowTitle.setText(song.title);
+        loadArt(mNowArt, song.artBigUrl != null && !song.artBigUrl.isEmpty() ? song.artBigUrl : song.artUrl, 512);
+        startNextUrl();
+        mPlayPauseButton.setText(R.string.music_pause);
+    }
+
+    /** Tries the current URL; on error moves to the next fallback URL. */
+    private void startNextUrl() {
+        if (mUrlIndex >= mPlayUrls.size()) {
+            mPrepared = false;
+            Toast.makeText(requireContext(), R.string.music_play_failed, Toast.LENGTH_LONG).show();
+            updatePlayPauseButton();
+            return;
+        }
         try {
             if (mPlayer == null) {
                 mPlayer = new MediaPlayer();
             } else {
                 mPlayer.reset();
             }
-            mPrepared = false;
-            mCurrentSong = song;
-            mNowTitle.setText(song.title);
-            mPlayer.setDataSource(song.url);
+            mPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            mPlayer.setDataSource(mPlayUrls.get(mUrlIndex));
             mPlayer.setOnPreparedListener(mp -> {
                 mPrepared = true;
                 mp.start();
                 updatePlayPauseButton();
             });
             mPlayer.setOnErrorListener((mp, what, extra) -> {
+                mUrlIndex++;
                 mPrepared = false;
-                Toast.makeText(requireContext(), R.string.music_play_failed, Toast.LENGTH_LONG).show();
                 try {
                     mp.reset();
                 } catch (Exception ignored) {
                 }
-                updatePlayPauseButton();
+                startNextUrl();
                 return true;
             });
             mPlayer.setOnCompletionListener(mp -> {
@@ -300,11 +340,9 @@ public class MusicPlayerFragment extends Fragment {
                 updatePlayPauseButton();
             });
             mPlayer.prepareAsync();
-            mPlayPauseButton.setText(R.string.music_pause);
         } catch (Exception e) {
-            Toast.makeText(requireContext(), R.string.music_play_failed, Toast.LENGTH_LONG).show();
-            mPrepared = false;
-            updatePlayPauseButton();
+            mUrlIndex++;
+            startNextUrl();
         }
     }
 
@@ -335,6 +373,10 @@ public class MusicPlayerFragment extends Fragment {
         mPrepared = false;
         mCurrentSong = null;
         mNowTitle.setText(R.string.music_nothing_playing);
+        if (mNowArt != null) {
+            mNowArt.setTag(null);
+            mNowArt.setImageBitmap(null);
+        }
         updatePlayPauseButton();
     }
 
@@ -360,6 +402,60 @@ public class MusicPlayerFragment extends Fragment {
         mPrepared = false;
         mCurrentSong = null;
         super.onDestroyView();
+    }
+
+    // ------------------------------------------------------------- album art
+
+    private static final Map<String, Bitmap> ART_CACHE = new HashMap<>();
+
+    /** Loads artwork into an ImageView off the main thread, with an in-memory cache. */
+    private void loadArt(ImageView imageView, String url, int maxPx) {
+        if (imageView == null) return;
+        imageView.setTag(url);
+        if (url == null || url.isEmpty()) {
+            imageView.setImageBitmap(null);
+            return;
+        }
+        Bitmap cached;
+        synchronized (ART_CACHE) {
+            cached = ART_CACHE.get(url);
+        }
+        if (cached != null) {
+            imageView.setImageBitmap(cached);
+            return;
+        }
+        imageView.setImageBitmap(null);
+        MojoApplication.sExecutorService.execute(() -> {
+            try {
+                byte[] bytes = httpGetBytes(new URL(url));
+                Bitmap bitmap = decodeSampled(bytes, maxPx);
+                if (bitmap == null) return;
+                synchronized (ART_CACHE) {
+                    if (ART_CACHE.size() > 80) ART_CACHE.clear();
+                    ART_CACHE.put(url, bitmap);
+                }
+                Tools.runOnUiThread(() -> {
+                    if (url.equals(imageView.getTag())) {
+                        imageView.setImageBitmap(bitmap);
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    private static Bitmap decodeSampled(byte[] bytes, int maxPx) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+        int sample = 1;
+        while (bounds.outWidth / (sample * 2) >= maxPx
+                && bounds.outHeight / (sample * 2) >= maxPx) {
+            sample *= 2;
+        }
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
     }
 
     // ------------------------------------------------------------- adapter
@@ -394,6 +490,8 @@ public class MusicPlayerFragment extends Fragment {
             title.setText(song.title);
             artist.setText(song.artist);
             duration.setText(song.durationSec > 0 ? formatDuration(song.durationSec) : "");
+            ImageView art = view.findViewById(R.id.music_result_art);
+            loadArt(art, song.artUrl, 200);
             return view;
         }
 

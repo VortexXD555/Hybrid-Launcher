@@ -80,6 +80,14 @@
         android:orientation="horizontal"
         android:padding="12dp">
 
+        <ImageView
+            android:id="@+id/music_now_art"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_glass_panel"
+            android:scaleType="centerCrop" />
+
         <TextView
             android:id="@+id/music_now_title"
             android:layout_width="0dp"

@@ -9,6 +9,14 @@
     android:paddingEnd="14dp"
     android:paddingBottom="10dp">
 
+    <ImageView
+        android:id="@+id/music_result_art"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_glass_panel"
+        android:scaleType="centerCrop" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
