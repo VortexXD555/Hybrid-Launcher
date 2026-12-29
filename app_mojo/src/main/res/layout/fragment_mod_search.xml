@@ -121,6 +121,17 @@
                 android:text="Shaders"
                 android:textSize="11sp"
                 android:textColor="@color/primary_text"
+                android:background="@drawable/bg_mocha_card"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/tab_worlds"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:text="Worlds"
+                android:textSize="11sp"
+                android:textColor="@color/primary_text"
                 android:background="@drawable/bg_mocha_card" />
         </LinearLayout>
 

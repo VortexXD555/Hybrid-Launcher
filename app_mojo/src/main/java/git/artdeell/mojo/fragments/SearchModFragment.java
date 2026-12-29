@@ -90,7 +90,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     public void performLocalInstall(Uri uri, Context context, ContentResolver contentResolver) {
             String fileName = Tools.getFileName(context, uri);
             if (fileName == null) return;
-            File outFile = new File(Tools.DIR_CACHE, fileName + ".cf");
+            File outFile = new File(Tools.DIR_CACHE, fileName);
             ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, R.string.multirt_progress_caching);
             try (InputStream inputStream = contentResolver.openInputStream(uri);
                  OutputStream outputStream = new FileOutputStream(outFile)) {
@@ -158,6 +158,12 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
                    mRecyclerview.getPaddingRight(),
                    mRecyclerview.getPaddingBottom());
         });
+        bindCategoryTab(view, R.id.tab_modpacks, "modpack");
+        bindCategoryTab(view, R.id.tab_mods, "mod");
+        bindCategoryTab(view, R.id.tab_resourcepacks, "resourcepack");
+        bindCategoryTab(view, R.id.tab_shaders, "shader");
+        bindCategoryTab(view, R.id.tab_worlds, "world");
+
         mFilterButton.setOnClickListener(v -> displayFilterDialog());
         mImportButton = view.findViewById(R.id.mineButton_import_local_modpack);
         mImportButton.setOnClickListener(v -> {
@@ -202,6 +208,13 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         }
     }
 
+    private void bindCategoryTab(View root, int id, String projectType) {
+        View tab = root.findViewById(id);
+        if (tab != null) {
+            tab.setOnClickListener(v -> switchCategory(projectType));
+        }
+    }
+
     private void switchCategory(String projectType) {
         mSearchFilters.projectType = projectType;
         mSearchFilters.isModpack = "modpack".equals(projectType);
@@ -234,8 +247,8 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             assert mSelectedVersion != null;
             assert mApplyButton != null;
 
-            String[] typeLabels = {"Modpacks", "Mods", "Resource Packs", "Shaders"};
-            String[] typeValues = {"modpack", "mod", "resourcepack", "shader"};
+            String[] typeLabels = {"Modpacks", "Mods", "Resource Packs", "Shaders", "Worlds"};
+            String[] typeValues = {"modpack", "mod", "resourcepack", "shader", "world"};
             if (mProjectTypeSpinner != null) {
                 ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, typeLabels);
                 mProjectTypeSpinner.setAdapter(adapter);

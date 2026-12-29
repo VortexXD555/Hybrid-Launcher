@@ -41,6 +41,7 @@ public class ModpackInstaller {
                     copySubdirIfExists(new File(instance.getGameDirectory(), "resourcepacks"), new File(targetDir, "resourcepacks"));
                     copySubdirIfExists(new File(instance.getGameDirectory(), "shaderpacks"), new File(targetDir, "shaderpacks"));
                     copySubdirIfExists(new File(instance.getGameDirectory(), "mods"), new File(targetDir, "mods"));
+                    copySubdirIfExists(new File(instance.getGameDirectory(), "saves"), new File(targetDir, "saves"));
                     // Remove the temporary instance completely (its folder doubles as its
                     // instance record, so no phantom instance is left in the spinner).
                     try {
