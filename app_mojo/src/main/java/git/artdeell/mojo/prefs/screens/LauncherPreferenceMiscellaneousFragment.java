@@ -85,6 +85,8 @@ public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceF
         setupCacheClearPreference();
         setupMicrophoneRequestPreference();
         setupWallpaperPreference();
+        setupDiscordPreference();
+        setupDiagnosticsPreference();
         updateVisibility();
     }
 
@@ -96,6 +98,29 @@ public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceF
     @Override
     public void onResume() {
         super.onResume();
+    }
+
+    private void setupDiscordPreference() {
+        Preference discordPreference = requirePreference("discordLink");
+        discordPreference.setOnPreferenceClickListener(preference -> {
+            Tools.openURL(getLauncherActivity(), getString(R.string.social_media_invite));
+            return true;
+        });
+    }
+
+    private void setupDiagnosticsPreference() {
+        Preference diagnosticsPreference = requirePreference("diagnosticsLogs");
+        diagnosticsPreference.setOnPreferenceClickListener(preference -> {
+            try {
+                git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+                File gameDir = instance != null ? instance.getGameDirectory() : Tools.DIR_GAME_HOME;
+                File logFile = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
+                git.artdeell.mojo.utils.HybridTools.show(getLauncherActivity(), gameDir, logFile);
+            } catch (Exception e) {
+                Toast.makeText(getLauncherActivity(), "Could not open logs: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+            return true;
+        });
     }
 
     private void setupWallpaperPreference() {

@@ -60,6 +60,27 @@
             android:key="disableServerBlocklist"
             android:title="@string/pref_blocklist_disable_title"
             android:summary="@string/pref_blocklist_disable_description"/>
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="musicEnabled"
+            android:summary="Play a soft background loop while using the launcher"
+            android:title="Background music" />
+        <androidx.preference.SeekBarPreference
+            android:defaultValue="40"
+            android:key="musicVolume"
+            android:max="100"
+            android:summary="Music volume"
+            android:title="Music volume"
+            app2:showSeekBarValue="true" />
+        <Preference
+            android:key="discordLink"
+            android:summary="https://discord.gg/mj37bZvh2"
+            android:title="Discord community" />
+        <Preference
+            android:icon="@drawable/ic_px_console"
+            android:key="diagnosticsLogs"
+            android:summary="View and share launcher and game logs"
+            android:title="Diagnostics" />
 
 
     </PreferenceCategory>

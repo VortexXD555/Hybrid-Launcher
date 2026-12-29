@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.system.Os;
+import android.media.MediaPlayer;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageButton;
@@ -88,6 +89,8 @@ public class LauncherActivity extends BaseActivity {
     };
 
     /* Listener for the settings fragment */
+    private MediaPlayer mMusicPlayer;
+
     private final View.OnClickListener mSettingButtonListener = v -> {
         FragmentManager manager = getSupportFragmentManager();
         if(manager.isStateSaved()) return;
@@ -162,6 +165,7 @@ public class LauncherActivity extends BaseActivity {
         setContentView(R.layout.activity_mojo_ui);
         getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.home_bg));
         applyImmersiveMode();
+        applyMusicSettings();
         boolean reduceMotion = false;
         try {
             reduceMotion = LauncherPreferences.DEFAULT_PREF != null
@@ -220,6 +224,7 @@ public class LauncherActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         ContextExecutor.setActivity(this);
+        applyMusicSettings();
         InstanceInstaller.postInstallCheck(this);
     }
 
@@ -227,6 +232,7 @@ public class LauncherActivity extends BaseActivity {
     protected void onPause() {
         super.onPause();
         ContextExecutor.clearActivity();
+        pauseMusic();
     }
 
     @Override
@@ -238,6 +244,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        releaseMusic();
         mProgressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(mProgressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
@@ -332,6 +339,53 @@ public class LauncherActivity extends BaseActivity {
         LauncherPreferences.DEFAULT_PREF.edit()
                 .putBoolean(LauncherPreferences.PREF_KEY_SKIP_NOTIFICATION_CHECK, true)
                 .apply();
+    }
+
+    /** Launcher background music (Settings > Miscellaneous): off by default,
+     *  controlled by musicEnabled + musicVolume preferences. */
+    public void applyMusicSettings() {
+        boolean enabled = false;
+        int volume = 40;
+        try {
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                enabled = LauncherPreferences.DEFAULT_PREF.getBoolean("musicEnabled", false);
+                volume = LauncherPreferences.DEFAULT_PREF.getInt("musicVolume", 40);
+            }
+        } catch (Throwable ignored) {
+        }
+        if (!enabled) {
+            if (mMusicPlayer != null) {
+                try { mMusicPlayer.pause(); } catch (Throwable ignored) {}
+            }
+            return;
+        }
+        try {
+            if (mMusicPlayer == null) {
+                mMusicPlayer = MediaPlayer.create(this, R.raw.music_loop);
+                if (mMusicPlayer != null) {
+                    mMusicPlayer.setLooping(true);
+                }
+            }
+            if (mMusicPlayer != null) {
+                float level = Math.max(0f, Math.min(1f, volume / 100f));
+                mMusicPlayer.setVolume(level, level);
+                if (!mMusicPlayer.isPlaying()) mMusicPlayer.start();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void pauseMusic() {
+        if (mMusicPlayer != null) {
+            try { mMusicPlayer.pause(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private void releaseMusic() {
+        if (mMusicPlayer != null) {
+            try { mMusicPlayer.release(); } catch (Throwable ignored) {}
+            mMusicPlayer = null;
+        }
     }
 
     /** Immersive fullscreen for the frosted-glass launcher UI; sticky reveal on swipe. */

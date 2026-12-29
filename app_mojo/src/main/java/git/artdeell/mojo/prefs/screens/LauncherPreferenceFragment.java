@@ -75,6 +75,9 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         if ("launcherFullscreen".equals(s) && getActivity() instanceof git.artdeell.mojo.LauncherActivity) {
             ((git.artdeell.mojo.LauncherActivity) getActivity()).applyImmersiveMode();
         }
+        if (("musicEnabled".equals(s) || "musicVolume".equals(s)) && getActivity() instanceof git.artdeell.mojo.LauncherActivity) {
+            ((git.artdeell.mojo.LauncherActivity) getActivity()).applyMusicSettings();
+        }
     }
 
     protected Preference requirePreference(CharSequence key) {
