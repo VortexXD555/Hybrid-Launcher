@@ -142,12 +142,74 @@ public class MusicPlayerFragment extends Fragment {
     }
 
     private static List<Song> searchSongs(String query) throws Exception {
+        // Primary: JioSaavn's own search API (full-song URLs when decryptable,
+        // 30s previews otherwise). Fallback: iTunes previews (reliable).
+        try {
+            List<Song> songs = searchJioSaavn(query);
+            if (!songs.isEmpty()) return songs;
+        } catch (Exception ignored) {
+        }
+        return searchItunes(query);
+    }
+
+    private static List<Song> searchJioSaavn(String query) throws Exception {
         String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
-        URL url = new URL("https://saavn.dev/api/search?query=" + encoded + "&limit=20");
+        URL url = new URL("https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&q="
+                + encoded + "&p=1&n=20");
+        String body = httpGet(url);
+        JSONObject root = new JSONObject(body);
+        JSONArray results = root.optJSONArray("results");
+        List<Song> songs = new ArrayList<>();
+        if (results == null) return songs;
+        for (int i = 0; i < results.length(); i++) {
+            JSONObject item = results.optJSONObject(i);
+            if (item == null) continue;
+            Song song = new Song();
+            song.title = item.optString("song", item.optString("title", ""));
+            song.artist = item.optString("primary_artists", "");
+            song.durationSec = parseIntSafe(item.optString("duration", "0"));
+            song.url = decryptSaavnUrl(item.optString("encrypted_media_url", ""));
+            if (song.url != null && "true".equals(item.optString("320kbps", ""))
+                    && song.url.endsWith("_96.mp4")) {
+                song.url = song.url.substring(0, song.url.length() - "_96.mp4".length()) + "_320.mp4";
+            }
+            if (song.url == null) {
+                String preview = item.optString("media_preview_url", "");
+                song.url = preview.isEmpty() ? null : preview;
+            }
+            if (song.title.isEmpty() || song.url == null) continue;
+            songs.add(song);
+        }
+        return songs;
+    }
+
+    private static List<Song> searchItunes(String query) throws Exception {
+        String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name()).replace("+", "%20");
+        URL url = new URL("https://itunes.apple.com/search?term=" + encoded + "&media=music&limit=20");
+        String body = httpGet(url);
+        JSONObject root = new JSONObject(body);
+        JSONArray results = root.optJSONArray("results");
+        List<Song> songs = new ArrayList<>();
+        if (results == null) return songs;
+        for (int i = 0; i < results.length(); i++) {
+            JSONObject item = results.optJSONObject(i);
+            if (item == null) continue;
+            Song song = new Song();
+            song.title = item.optString("trackName", "");
+            song.artist = item.optString("artistName", "");
+            song.durationSec = item.optInt("trackTimeMillis", 0) / 1000;
+            song.url = item.optString("previewUrl", "");
+            if (song.title.isEmpty() || song.url.isEmpty()) continue;
+            songs.add(song);
+        }
+        return songs;
+    }
+
+    private static String httpGet(URL url) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setRequestMethod("GET");
         connection.setRequestProperty("User-Agent",
-                "Mozilla/5.0 (Linux; Android 14) HybridLauncher/1.0");
+                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 HybridLauncher/1.0");
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(15000);
         int status = connection.getResponseCode();
@@ -155,78 +217,43 @@ public class MusicPlayerFragment extends Fragment {
             connection.disconnect();
             throw new IllegalStateException("HTTP " + status);
         }
-        String body;
         try (InputStream in = connection.getInputStream()) {
-            body = readAll(in);
+            return readAll(in);
+        } finally {
+            connection.disconnect();
         }
-        connection.disconnect();
-        return parseSongs(body);
     }
 
-    private static List<Song> parseSongs(String body) throws Exception {
-        JSONObject root = new JSONObject(body);
-        JSONObject data = root.optJSONObject("data");
-        JSONArray results = data != null ? data.optJSONArray("results") : root.optJSONArray("results");
-        List<Song> songs = new ArrayList<>();
-        if (results == null) return songs;
-        for (int i = 0; i < results.length(); i++) {
-            JSONObject item = results.optJSONObject(i);
-            if (item == null) continue;
-            String type = item.optString("type", "song");
-            if (!type.isEmpty() && !"song".equals(type)) continue;
-
-            Song song = new Song();
-            song.title = item.optString("name", item.optString("title", ""));
-            song.url = pickAudioUrl(item.optJSONArray("downloadUrl"));
-            if (song.title.isEmpty() || song.url == null || song.url.isEmpty()) continue;
-            song.artist = pickArtists(item);
-            song.durationSec = item.optInt("duration", 0);
-            if (song.durationSec <= 0) {
-                JSONObject moreInfo = item.optJSONObject("more_info");
-                if (moreInfo != null) song.durationSec = moreInfo.optInt("duration", 0);
-            }
-            songs.add(song);
-        }
-        return songs;
-    }
-
-    private static String pickAudioUrl(JSONArray downloadUrl) {
-        if (downloadUrl == null || downloadUrl.length() == 0) return null;
-        String fallback = null;
-        for (int i = 0; i < downloadUrl.length(); i++) {
-            JSONObject entry = downloadUrl.optJSONObject(i);
-            if (entry == null) continue;
-            String url = entry.optString("url", entry.optString("link", ""));
-            if (url.isEmpty()) continue;
-            fallback = url;
-            String quality = entry.optString("quality", "");
-            if (quality.contains("320")) return url;
-        }
-        return fallback;
-    }
-
-    private static String pickArtists(JSONObject item) {
-        JSONObject artists = item.optJSONObject("artists");
-        if (artists != null) {
-            JSONArray primary = artists.optJSONArray("primary");
-            if (primary != null && primary.length() > 0) {
-                List<String> names = new ArrayList<>();
-                for (int i = 0; i < primary.length(); i++) {
-                    JSONObject artist = primary.optJSONObject(i);
-                    if (artist != null) {
-                        String name = artist.optString("name", "");
-                        if (!name.isEmpty()) names.add(name);
-                    }
+    /**
+     * JioSaavn encrypts media URLs with a repeating 4-char XOR (key below)
+     * over the base64 text. Returns the plain http(s) URL, or null when the
+     * value does not decrypt to one (caller then falls back to the preview).
+     */
+    private static String decryptSaavnUrl(String encrypted) {
+        if (encrypted == null || encrypted.isEmpty()) return null;
+        try {
+            String key = "3836313835303933";
+            StringBuilder sb = new StringBuilder(encrypted.length());
+            for (int i = 0; i < encrypted.length(); i += 4) {
+                int end = Math.min(i + 4, encrypted.length());
+                for (int j = i; j < end; j++) {
+                    sb.append((char) (encrypted.charAt(j) ^ key.charAt(j - i)));
                 }
-                if (!names.isEmpty()) return TextUtils.join(", ", names);
             }
+            byte[] decoded = android.util.Base64.decode(sb.toString(), android.util.Base64.DEFAULT);
+            String url = new String(decoded, StandardCharsets.UTF_8);
+            return url.startsWith("http") ? url : null;
+        } catch (Exception e) {
+            return null;
         }
-        JSONObject moreInfo = item.optJSONObject("more_info");
-        if (moreInfo != null) {
-            String primaryArtists = moreInfo.optString("primary_artists", "");
-            if (!primaryArtists.isEmpty()) return primaryArtists.replace(", ", ", ").replace(',', ',');
+    }
+
+    private static int parseIntSafe(String value) {
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (Exception e) {
+            return 0;
         }
-        return "";
     }
 
     private static String readAll(InputStream in) throws Exception {
