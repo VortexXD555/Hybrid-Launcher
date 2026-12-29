@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp"
+    android:height="23dp"
+    android:viewportWidth="23"
+    android:viewportHeight="23">
+    <!-- Authlib server glyph: two stacked server units -->
+    <path
+        android:fillColor="#7C5CFF"
+        android:pathData="M3,3h17a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1H3a1,1 0 0 1 -1,-1V4a1,1 0 0 1 1,-1Z" />
+    <path
+        android:fillColor="#22D3C5"
+        android:pathData="M3,10h17a1,1 0 0 1 1,1v3a1,1 0 0 1 -1,1H3a1,1 0 0 1 -1,-1v-3a1,1 0 0 1 1,-1Z" />
+    <path
+        android:fillColor="#7C5CFF"
+        android:pathData="M3,17h17a1,1 0 0 1 1,1v1a1,1 0 0 1 -1,1H3a1,1 0 0 1 -1,-1v-1a1,1 0 0 1 1,-1Z" />
+</vector>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app"
+    android:paddingHorizontal="@dimen/fragment_padding_medium">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/background_card"
+        android:orientation="vertical"
+        android:padding="@dimen/padding_heavy">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Auth server URL" />
+
+        <com.kdt.mcgui.MineEditText
+            android:id="@+id/authlib_edit_server"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_37sdp"
+            android:layout_marginBottom="@dimen/padding_medium"
+            android:hint="https://auth.example.com"
+            android:imeOptions="flagNoExtractUi"
+            android:inputType="textUri"
+            android:textSize="@dimen/_16ssp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/login_online_username_hint" />
+
+        <com.kdt.mcgui.MineEditText
+            android:id="@+id/authlib_edit_username"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_37sdp"
+            android:layout_marginBottom="@dimen/padding_medium"
+            android:imeOptions="flagNoExtractUi"
+            android:inputType="textEmailAddress"
+            android:textSize="@dimen/_16ssp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Password" />
+
+        <com.kdt.mcgui.MineEditText
+            android:id="@+id/authlib_edit_password"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_37sdp"
+            android:imeOptions="flagNoExtractUi|actionDone"
+            android:inputType="textPassword"
+            android:textSize="@dimen/_16ssp" />
+
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/authlib_login_button"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_42sdp"
+            android:layout_marginTop="@dimen/padding_large"
+            android:text="@string/login_online_login_label"
+            android:textColor="@android:color/white" />
+    </LinearLayout>
+</FrameLayout>

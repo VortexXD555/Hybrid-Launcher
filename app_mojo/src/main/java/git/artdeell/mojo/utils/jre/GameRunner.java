@@ -392,6 +392,7 @@ public class GameRunner {
 
     private static boolean performAuthPing(Context context, Account account) {
         String injectorUrl = account.authType.injectorUrl;
+        if(injectorUrl == null && account.authType == AuthType.AUTHLIB) injectorUrl = account.authServerUrl;
         if(injectorUrl == null) return true;
         Logger.appendToLog("Pinging authentication service...");
         if(DownloadUtils.pingInjectorUrl(injectorUrl)) return true;
@@ -431,6 +432,9 @@ public class GameRunner {
         if(injectorUrl == null && isLocalAccount(account)) {
             injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
             localSkinServer = injectorUrl != null;
+        }
+        if(injectorUrl == null && account.authType == AuthType.AUTHLIB) {
+            injectorUrl = account.authServerUrl;
         }
         if(injectorUrl == null) return false;
         if(localSkinServer) {

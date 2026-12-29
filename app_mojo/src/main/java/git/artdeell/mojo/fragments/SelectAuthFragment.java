@@ -31,6 +31,8 @@ public class SelectAuthFragment extends Fragment {
         mMicrosoftButton.setOnClickListener(v -> launchAuthFragment(MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG));
         mLocalButton.setOnClickListener(v -> launchAuthFragment(LocalLoginFragment.class, LocalLoginFragment.TAG));
         mElyByButton.setOnClickListener(v -> launchAuthFragment(ElyByLoginFragment.class, ElyByLoginFragment.TAG));
+        Button mAuthlibButton = view.findViewById(R.id.button_authlib_authentication);
+        if (mAuthlibButton != null) mAuthlibButton.setOnClickListener(v -> launchAuthFragment(AuthlibLoginFragment.class, AuthlibLoginFragment.TAG));
     }
 
     private void launchAuthFragment(Class<? extends  Fragment> fragmentClass, String fragmentTag) {

@@ -31,6 +31,7 @@ public class Account {
     public String refreshToken = "0";
     public String xuid;
     public long expiresAt;
+    public String authServerUrl; // custom authlib-injector server (AUTHLIB accounts only)
     private transient Bitmap mFaceCache;
 
     protected Account() {}
