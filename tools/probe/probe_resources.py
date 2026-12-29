@@ -55,7 +55,11 @@ for d in RES.iterdir():
     kind = d.name.split("-")[0]
     if kind in ("drawable", "mipmap"):
         for f in d.iterdir():
-            defined[kind].add(f.stem)
+            # "name.9.png" (nine-patch) is referenced as @drawable/name
+            defined[kind].add(f.name.split(".")[0])
+    elif kind == "color":
+        for f in d.glob("*.xml"):
+            defined["color"].add(f.stem)
     elif kind == "layout":
         for f in d.glob("*.xml"):
             defined["layout"].add(f.stem)

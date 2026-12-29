@@ -28,7 +28,13 @@ adb shell am force-stop "$PKG"
 while read -r short cls; do
   [ -z "$short" ] && continue
   adb shell am force-stop "$PKG"
-  adb shell am start -n "$PKG/$cls" >/dev/null 2>&1 || echo "could not start $cls"
+  # am can fail without a non-zero exit (e.g. SecurityException for non-exported
+  # activities), so check its output; a failed start must not produce a screenshot.
+  out=$(adb shell am start -n "$PKG/$cls" 2>&1)
+  if echo "$out" | grep -q "Error"; then
+    echo "could not start $cls: $(echo "$out" | head -1)"
+    continue
+  fi
   shot "activity-$short"
 done < out/activities.txt
 adb shell am force-stop "$PKG"
