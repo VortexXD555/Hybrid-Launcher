@@ -309,7 +309,7 @@
 
 			<TextView
 				style="@style/HomeNavLabel"
-				android:text="Skins" />
+				android:text="Wardrobe" />
 		</LinearLayout>
 
 		<LinearLayout

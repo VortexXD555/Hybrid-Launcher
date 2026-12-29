@@ -11,7 +11,7 @@
 	android:orientation="horizontal"
 	android:background="?attr/hlBackground">
 
-	<!-- Left column: header + hero card -->
+	<!-- Left column: hero card (top aligned with the tile column) -->
 	<LinearLayout
 		android:layout_width="0dp"
 		android:layout_height="match_parent"
@@ -22,48 +22,12 @@
 		android:paddingEnd="8dp"
 		android:paddingBottom="12dp">
 
-		<LinearLayout
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:gravity="center_vertical"
-			android:orientation="horizontal">
-
-			<ImageView
-				android:layout_width="36dp"
-				android:layout_height="36dp"
-				android:contentDescription="@null"
-				android:src="@drawable/ic_hybrid_full" />
-
-			<LinearLayout
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_marginStart="10dp"
-				android:layout_weight="1"
-				android:orientation="vertical">
-
-				<TextView
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:text="Hybrid Launcher"
-					android:textColor="@color/home_text"
-					android:textSize="18sp"
-					android:textStyle="bold" />
-
-				<TextView
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:text="Play Your Way"
-					android:textColor="@color/home_text_dim"
-					android:textSize="11sp" />
-			</LinearLayout>
-		</LinearLayout>
-
 		<!-- Hero card: skin, profile, version and play -->
 		<LinearLayout
 			android:id="@+id/skin_panel"
 			android:layout_width="match_parent"
 			android:layout_height="0dp"
-			android:layout_marginTop="12dp"
+			android:layout_marginTop="0dp"
 			android:layout_weight="1"
 			android:background="@drawable/bg_home_card"
 			android:gravity="center_horizontal"
@@ -324,7 +288,7 @@
 
 				<TextView
 					style="@style/HomeNavLabel"
-					android:text="Skins" />
+					android:text="Wardrobe" />
 			</LinearLayout>
 
 			<LinearLayout

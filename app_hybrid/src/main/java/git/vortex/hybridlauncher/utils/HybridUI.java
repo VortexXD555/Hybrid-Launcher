@@ -166,6 +166,7 @@ public final class HybridUI {
         private boolean slim;
         private float yaw = .42f, pitch = -.16f, lastX, lastY, downX, downY;
         private long downTime;
+        private boolean touching;
         private final Paint paint = new Paint();
         private final Paint shadePaint = new Paint();
         private final Paint shadowPaint = new Paint();
@@ -185,6 +186,31 @@ public final class HybridUI {
             shadowPaint.setAlpha(60);
             // Software layer guarantees nearest-neighbour sampling on every device.
             setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+
+        /** Classic Steve-style skin used when the player has no custom skin, so the preview is never empty. */
+        private static Bitmap sDefaultSkin;
+
+        private static Bitmap defaultSkin() {
+            if (sDefaultSkin != null) return sDefaultSkin;
+            Bitmap b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            Paint fill = new Paint();
+            fill.setStyle(Paint.Style.FILL);
+            int skinTone = 0xFFE0AC7E, hair = 0xFF4A3320, shirt = 0xFF00A6A6, pants = 0xFF3A3F8C, shoe = 0xFF2B2B2B;
+            fill.setColor(skinTone); c.drawRect(0, 0, 32, 16, fill);            // head
+            fill.setColor(hair);     c.drawRect(8, 0, 24, 8, fill);             // hair on top
+            fill.setColor(shirt);    c.drawRect(16, 16, 40, 32, fill);          // torso
+            fill.setColor(skinTone); c.drawRect(40, 16, 56, 32, fill);          // right arm (skin)
+            fill.setColor(shirt);    c.drawRect(40, 16, 56, 20, fill);          // right sleeve top
+            fill.setColor(pants);    c.drawRect(0, 16, 16, 32, fill);           // right leg
+            fill.setColor(pants);    c.drawRect(16, 48, 32, 64, fill);          // left leg
+            fill.setColor(skinTone); c.drawRect(32, 48, 48, 64, fill);          // left arm (skin)
+            fill.setColor(shirt);    c.drawRect(32, 48, 48, 52, fill);          // left sleeve top
+            fill.setColor(shoe);     c.drawRect(0, 28, 16, 32, fill);           // boots
+            fill.setColor(shoe);     c.drawRect(16, 60, 32, 64, fill);
+            sDefaultSkin = b;
+            return b;
         }
 
         public void setSkin(Bitmap b) {
@@ -211,6 +237,7 @@ public final class HybridUI {
         public boolean onTouchEvent(MotionEvent e) {
             switch (e.getAction()) {
                 case MotionEvent.ACTION_DOWN:
+                    touching = true;
                     downX = lastX = e.getX();
                     downY = lastY = e.getY();
                     downTime = System.currentTimeMillis();
@@ -221,7 +248,11 @@ public final class HybridUI {
                     pitch = Math.max(-.7f, Math.min(.7f, pitch - (e.getY() - lastY) * .008f));
                     invalidate();
                     break;
+                case MotionEvent.ACTION_CANCEL:
+                    touching = false;
+                    break;
                 case MotionEvent.ACTION_UP: {
+                    touching = false;
                     float dx = e.getX() - downX, dy = e.getY() - downY;
                     if (dx * dx + dy * dy < 28f * 28f && System.currentTimeMillis() - downTime < 400) {
                         performClick();
@@ -244,9 +275,14 @@ public final class HybridUI {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            if (skin == null) return;
+            Bitmap skin = this.skin != null ? this.skin : defaultSkin();
             int vw = getWidth(), vh = getHeight();
             if (vw == 0 || vh == 0) return;
+            // Live preview: slowly turn the model while the user is not dragging it.
+            if (!touching) {
+                yaw += .01f;
+                postInvalidateOnAnimation();
+            }
             float scale = Math.min(vw / 20f, vh / 36f);
             float cx = vw / 2f, cy = vh / 2f;
 

@@ -345,6 +345,12 @@ public class LauncherActivity extends BaseActivity {
                     null
             ));
         }
+        // Account manager button: opens the account list that the hidden spinner owns.
+        ImageButton accountManagerButton = findViewById(R.id.account_manager_button);
+        com.kdt.mcgui.AccountSpinner accountSpinner = findViewById(R.id.account_spinner);
+        if (accountManagerButton != null && accountSpinner != null) {
+            accountManagerButton.setOnClickListener(v -> accountSpinner.performClick());
+        }
         ImageButton skinHeadButton = findViewById(R.id.skin_head_button);
         if (skinHeadButton != null) {
             java.io.File skinFile = new java.io.File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");

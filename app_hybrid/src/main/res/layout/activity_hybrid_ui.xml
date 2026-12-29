@@ -14,10 +14,25 @@
         android:dropDownWidth="@dimen/_250sdp"
         android:dropDownVerticalOffset="@dimen/_52sdp"
         android:paddingEnd="@dimen/_156sdp"
+        android:visibility="invisible"
 
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="RtlSymmetry" />
     <!-- Ignore because it's done to fit the ImageButtons within spinner background -->
+
+    <!-- Account manager: opens the account list (the spinner above is kept hidden for its logic) -->
+    <ImageButton
+        android:id="@+id/account_manager_button"
+        android:layout_width="@dimen/_52sdp"
+        android:layout_height="@dimen/_52sdp"
+        android:background="?attr/selectableItemBackground"
+        android:src="@drawable/ic_px_account"
+        android:scaleType="fitCenter"
+        android:padding="@dimen/_10sdp"
+        android:contentDescription="Account Manager"
+
+        app:layout_constraintEnd_toStartOf="@id/download_button"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
         android:id="@+id/download_button"
