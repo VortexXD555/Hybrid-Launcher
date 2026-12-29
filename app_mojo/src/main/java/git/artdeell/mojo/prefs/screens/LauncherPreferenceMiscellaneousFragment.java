@@ -23,6 +23,8 @@ import git.artdeell.mojo.tasks.DataMigrator;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.IOException;
 
 public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceFragment {
@@ -40,6 +42,36 @@ public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceF
             }
     );
 
+    private final ActivityResultLauncher<String[]> mWallpaperLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri == null) return;
+                final android.content.Context ctx = getContext();
+                if (ctx == null) return;
+                MojoApplication.sExecutorService.execute(() -> {
+                    try {
+                        String mime = ctx.getContentResolver().getType(uri);
+                        boolean png = mime != null && mime.contains("png");
+                        File target = new File(Tools.DIR_GAME_HOME, png ? "wallpaper.png" : "wallpaper.jpg");
+                        File other = new File(Tools.DIR_GAME_HOME, png ? "wallpaper.jpg" : "wallpaper.png");
+                        if (other.exists()) other.delete();
+                        try (InputStream in = ctx.getContentResolver().openInputStream(uri);
+                             FileOutputStream out = new FileOutputStream(target)) {
+                            if (in == null) throw new IOException("Could not open selected image");
+                            byte[] buffer = new byte[8192];
+                            int read;
+                            while ((read = in.read(buffer)) != -1) {
+                                out.write(buffer, 0, read);
+                            }
+                        }
+                        git.artdeell.mojo.utils.WallpaperHelper.clearCache();
+                        Tools.runOnUiThread(() -> Toast.makeText(ctx, "Wallpaper updated", Toast.LENGTH_LONG).show());
+                    } catch (Exception e) {
+                        Tools.runOnUiThread(() -> Toast.makeText(ctx, "Wallpaper update failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                    }
+                });
+            });
+
     @Override
     public void onCreatePreferences(Bundle b, String str) {
         mVisibilityUpdater = this::updateVisibility;
@@ -52,6 +84,7 @@ public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceF
         });
         setupCacheClearPreference();
         setupMicrophoneRequestPreference();
+        setupWallpaperPreference();
         updateVisibility();
     }
 
@@ -63,6 +96,14 @@ public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceF
     @Override
     public void onResume() {
         super.onResume();
+    }
+
+    private void setupWallpaperPreference() {
+        Preference wallpaperPreference = requirePreference("wallpaperPicker");
+        wallpaperPreference.setOnPreferenceClickListener(preference -> {
+            mWallpaperLauncher.launch(new String[]{"image/png", "image/jpeg"});
+            return true;
+        });
     }
 
     private void setupMicrophoneRequestPreference() {

@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.system.Os;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
@@ -334,8 +335,19 @@ public class LauncherActivity extends BaseActivity {
     }
 
     /** Immersive fullscreen for the frosted-glass launcher UI; sticky reveal on swipe. */
-    private void applyImmersiveMode() {
+    public void applyImmersiveMode() {
         View decor = getWindow().getDecorView();
+        boolean fullscreen = true;
+        try {
+            fullscreen = LauncherPreferences.DEFAULT_PREF == null
+                    || LauncherPreferences.DEFAULT_PREF.getBoolean("launcherFullscreen", true);
+        } catch (Throwable ignored) {
+        }
+        if (!fullscreen) {
+            decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            return;
+        }
         decor.setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                         | View.SYSTEM_UI_FLAG_LAYOUT_STABLE

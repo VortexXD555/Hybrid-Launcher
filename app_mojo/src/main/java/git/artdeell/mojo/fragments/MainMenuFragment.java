@@ -113,15 +113,15 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
-        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
-        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
-        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
+        mNewsButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Wiki"); Tools.openURL(requireActivity(), Tools.URL_HOME); });
+        mDiscordButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Community"); Tools.openURL(requireActivity(), getString(R.string.social_media_invite)); });
+        mCustomControlButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Controls"); startActivity(new Intent(requireContext(), CustomControlsActivity.class)); });
+        mInstallJarButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Install JAR"); runInstallerWithConfirmation(); });
+        mEditProfileButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Edit instance"); mVersionSpinner.openProfileEditor(requireActivity()); });
 
-        mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        mPlayButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Play"); ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true); });
         if (mPlayButton != null) {
-            mPlayButton.setBackgroundResource(R.drawable.bg_home_play);
+            mPlayButton.setBackgroundResource(R.drawable.bg_glass_play);
             mPlayButton.setTextColor(Color.WHITE);
             mPlayButton.setTextSize(20f);
         }
@@ -132,9 +132,9 @@ public class MainMenuFragment extends Fragment {
             accountSpinner.setBackgroundColor(Color.TRANSPARENT);
         }
 
-        mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
+        mShareLogsButton.setOnClickListener((v) -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Share logs"); shareLog(requireContext()); });
 
-        mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
+        mOpenDirectoryButton.setOnClickListener((v) -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Files"); openGameDirectory(v.getContext()); });
         if (mModrinthButton != null) {
             mModrinthButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null));
         }
@@ -142,7 +142,7 @@ public class MainMenuFragment extends Fragment {
             mSkinManagerButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
         if (mChangeSkinButton != null) {
-            mChangeSkinButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+            mChangeSkinButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Change skin"); Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null); });
         }
         if (mToolsButton != null) {
             mToolsButton.setOnClickListener(v -> {
@@ -188,23 +188,24 @@ public class MainMenuFragment extends Fragment {
         // Premium nav rail: Home (current), Instances, Mods, Skins, Tools, Settings
         View navInstances = view.findViewById(R.id.nav_instances);
         if (navInstances != null) {
-            navInstances.setOnClickListener(v -> Tools.swapFragment(requireActivity(), InstanceEditorFragment.class, InstanceEditorFragment.TAG, null));
+            navInstances.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Instances"); Tools.swapFragment(requireActivity(), InstanceEditorFragment.class, InstanceEditorFragment.TAG, null); });
         }
         View navMods = view.findViewById(R.id.nav_mods);
         if (navMods != null) {
-            navMods.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null));
+            navMods.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Mods"); Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null); });
         }
         View navSkins = view.findViewById(R.id.nav_skins);
         if (navSkins != null) {
-            navSkins.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+            navSkins.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Skins"); Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null); });
         }
         View navSettings = view.findViewById(R.id.nav_settings);
         if (navSettings != null) {
-            navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
+            navSettings.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Settings"); Tools.swapFragment(requireActivity(), git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null); });
         }
 
         // Frosted glass backdrop (no-op on the portrait layout, which has no such view)
         git.artdeell.mojo.utils.WallpaperHelper.applyTo(view.findViewById(R.id.wallpaper_bg));
+        applyReduceTransparency(view);
 
         // Account chip at the bottom of the rail: skin head + current account name
         View accountChip = view.findViewById(R.id.account_chip);
@@ -235,6 +236,7 @@ public class MainMenuFragment extends Fragment {
         View worldsButton = view.findViewById(R.id.worlds_button);
         if (worldsButton != null) {
             worldsButton.setOnClickListener(v -> {
+                git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Worlds");
                 ExtraCore.setValue("browse_preset_type", "world");
                 Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null);
             });
@@ -242,16 +244,43 @@ public class MainMenuFragment extends Fragment {
         View packsButton = view.findViewById(R.id.packs_button);
         if (packsButton != null) {
             packsButton.setOnClickListener(v -> {
+                git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Packs");
                 ExtraCore.setValue("browse_preset_type", "resourcepack");
                 Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null);
             });
         }
         View importControlsButton = view.findViewById(R.id.import_controls_button);
         if (importControlsButton != null) {
-            importControlsButton.setOnClickListener(v -> mImportControlsLauncher.launch(new String[]{"application/json", "text/plain", "*/*"}));
+            importControlsButton.setOnClickListener(v -> { git.artdeell.mojo.utils.VoiceGuide.speak(requireContext(), "Import controls"); mImportControlsLauncher.launch(new String[]{"application/json", "text/plain", "*/*"}); });
         }
 
     }
+    /** "Reduce transparency" preference (Settings > Appearance): hide the wallpaper,
+     *  make the scrim solid and swap frosted panels for solid surfaces. */
+    private void applyReduceTransparency(View root) {
+        boolean reduce = false;
+        try {
+            reduce = git.artdeell.mojo.prefs.LauncherPreferences.DEFAULT_PREF != null
+                    && git.artdeell.mojo.prefs.LauncherPreferences.DEFAULT_PREF.getBoolean("reduceTransparency", false);
+        } catch (Throwable ignored) {
+        }
+        if (!reduce) return;
+        View wallpaperBg = root.findViewById(R.id.wallpaper_bg);
+        if (wallpaperBg != null) wallpaperBg.setVisibility(View.GONE);
+        View scrim = root.findViewById(R.id.wallpaper_scrim);
+        if (scrim != null) scrim.setBackgroundColor(0xFF0B0D14);
+        int[] glassIds = {
+                R.id.nav_rail, R.id.skin_panel, R.id.account_chip, R.id.instance_card,
+                R.id.news_button, R.id.custom_control_button, R.id.install_jar_button,
+                R.id.open_files_button, R.id.share_logs_button, R.id.social_media_button,
+                R.id.tools_button, R.id.worlds_button, R.id.packs_button, R.id.import_controls_button
+        };
+        for (int glassId : glassIds) {
+            View glassView = root.findViewById(glassId);
+            if (glassView != null) glassView.setBackgroundResource(R.drawable.bg_glass_solid);
+        }
+    }
+
     private void openGameDirectory(Context context) {
         Instance instance = Instances.loadSelectedInstance();
         if(instance == null) {

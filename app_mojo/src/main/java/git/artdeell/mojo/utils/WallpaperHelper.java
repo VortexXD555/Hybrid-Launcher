@@ -26,6 +26,14 @@ public class WallpaperHelper {
     private WallpaperHelper() {
     }
 
+    /** Drops the cached blurred bitmap so the next applyTo() reloads from disk. */
+    public static void clearCache() {
+        if (cachedBlurred != null) {
+            cachedBlurred.recycle();
+            cachedBlurred = null;
+        }
+    }
+
     public static void applyTo(ImageView imageView) {
         if (imageView == null) return;
         Bitmap blurred = getBlurredWallpaper(imageView.getContext());

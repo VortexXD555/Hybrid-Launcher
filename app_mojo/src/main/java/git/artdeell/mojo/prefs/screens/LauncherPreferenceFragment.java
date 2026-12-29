@@ -72,6 +72,9 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String s) {
         LauncherPreferences.loadPreferences(getContext());
+        if ("launcherFullscreen".equals(s) && getActivity() instanceof git.artdeell.mojo.LauncherActivity) {
+            ((git.artdeell.mojo.LauncherActivity) getActivity()).applyImmersiveMode();
+        }
     }
 
     protected Preference requirePreference(CharSequence key) {
