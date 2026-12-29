@@ -96,14 +96,16 @@
 					android:textStyle="bold"
 					tools:text="Player" />
 
-				<TextView
-					android:id="@+id/skin_model_label"
+				<!-- Live 3D player model (replaces the old text label); drag to rotate, tap opens Wardrobe -->
+				<view
+					class="git.vortex.hybridlauncher.utils.HybridUI$SkinView3D"
+					android:id="@+id/skin_model_3d"
 					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="2dp"
-					android:textColor="@color/home_text_dim"
-					android:textSize="12sp"
-					tools:text="Classic model" />
+					android:layout_height="120dp"
+					android:layout_marginTop="6dp"
+					android:clickable="true"
+					android:focusable="true"
+					android:contentDescription="3D player model" />
 
 				<LinearLayout
 					android:layout_width="match_parent"
@@ -305,7 +307,7 @@
 			<ImageView
 				style="@style/HomeNavIcon"
 				android:contentDescription="@null"
-				android:src="@drawable/ic_hybrid_full" />
+				android:src="@drawable/ic_px_wardrobe" />
 
 			<TextView
 				style="@style/HomeNavLabel"

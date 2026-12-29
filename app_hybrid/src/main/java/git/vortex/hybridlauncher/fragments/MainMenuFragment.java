@@ -136,6 +136,11 @@ public class MainMenuFragment extends Fragment {
             return true;
         });
 
+        View model3dView = view.findViewById(R.id.skin_model_3d);
+        if (model3dView != null) {
+            model3dView.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        }
+
         updateSkinPanelLabels();
     }
 
@@ -154,18 +159,18 @@ public class MainMenuFragment extends Fragment {
             }
             usernameText.setText(name);
         }
-        TextView modelLabel = root.findViewById(R.id.skin_model_label);
-        if (modelLabel != null) {
-            boolean slim = false;
+        git.vortex.hybridlauncher.utils.HybridUI.SkinView3D model3d = root.findViewById(R.id.skin_model_3d);
+        if (model3d != null) {
+            Bitmap skinBitmap = null;
             try {
                 File skinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
                 if (skinFile.exists()) {
-                    Bitmap bitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
-                    slim = bitmap != null && git.vortex.hybridlauncher.utils.SkinPreviewHelper.isSlimSkin(bitmap);
+                    skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
                 }
             } catch (Exception ignored) {
             }
-            modelLabel.setText(slim ? "Slim model" : "Classic model");
+            // null falls back to the built-in default model, so the view is never empty
+            model3d.setSkin(skinBitmap);
         }
     }
 
