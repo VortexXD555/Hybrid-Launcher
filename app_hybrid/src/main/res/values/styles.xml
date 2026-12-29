@@ -48,7 +48,7 @@
         <item name="android:textColorPrimary">@color/hybrid_text</item>
         <item name="android:textColorSecondary">@color/hybrid_text_dim</item>
 
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Material3</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
 
         <!-- Hybrid Launcher runtime theme colors -->
@@ -103,7 +103,7 @@
         <item name="android:textColorPrimary">@color/midnight_text_primary</item>
         <item name="android:textColorSecondary">@color/midnight_text_secondary</item>
 
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Material3</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
 
         <item name="hlBackground">@color/midnight_background</item>
@@ -155,7 +155,7 @@
         <item name="android:textColorPrimary">@color/ember_text_primary</item>
         <item name="android:textColorSecondary">@color/ember_text_secondary</item>
 
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Material3</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textSize">@dimen/_12ssp</item>
 
         <item name="hlBackground">@color/ember_background</item>

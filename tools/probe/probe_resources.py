@@ -152,6 +152,22 @@ for f in ROOT.rglob("*"):
         fail(f"stale reference '{m.group(0)}' in {rel(f)}")
         break
 
+# ---------- 6. Java imports of app classes must resolve (catches broken package renames) ----------
+app_classes = set()
+for jf in JAVA.rglob("*.java"):
+    m = re.search(r'^package\s+([\w.]+);', jf.read_text(encoding="utf-8", errors="ignore"), re.M)
+    if m:
+        app_classes.add(m.group(1) + "." + jf.stem)
+for jf in JAVA.rglob("*.java"):
+    text = jf.read_text(encoding="utf-8", errors="ignore")
+    for imp in re.findall(r'^import\s+(?:static\s+)?(git\.vortex\.hybridlauncher\.[\w.]+);', text, re.M):
+        parts = imp.split(".")
+        # an import may name a class, a nested class, or a static member of a class
+        ok = any(".".join(parts[:i]) in app_classes for i in range(len(parts), 2, -1))
+        # R and BuildConfig are generated at build time, so they are allowed
+        if not ok and not imp.endswith((".R", ".BuildConfig")):
+            fail(f"unresolved import {imp} in {rel(jf)}")
+
 # ---------- report ----------
 for w in warnings:
     print("WARN:", w)
