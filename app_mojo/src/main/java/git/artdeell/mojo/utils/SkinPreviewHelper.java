@@ -123,6 +123,36 @@ public final class SkinPreviewHelper {
         return out;
     }
 
+    /**
+     * Detects the slim (Alex) arm model from a 64x64 skin file. Slim arm templates are
+     * 3 wide instead of 4, so the last columns of the classic arm template area are
+     * unused (transparent) in slim skins.
+     */
+    public static boolean isSlimSkin(Bitmap skin) {
+        if (skin == null || skin.getWidth() < 64 || skin.getHeight() < 64) return false;
+        try {
+            int s = Math.max(1, skin.getWidth() / 64);
+            int transparent = 0, total = 0;
+            // Right arm area (40,16): classic back face uses columns 52..55, slim ends at 53.
+            for (int x : new int[]{54, 55}) {
+                for (int y = 21; y < 32; y++) {
+                    total++;
+                    if ((skin.getPixel(x * s, y * s) >>> 24) < 128) transparent++;
+                }
+            }
+            // Left arm area (32,48): classic back face uses columns 44..47, slim ends at 45.
+            for (int x : new int[]{46, 47}) {
+                for (int y = 53; y < 64; y++) {
+                    total++;
+                    if ((skin.getPixel(x * s, y * s) >>> 24) < 128) transparent++;
+                }
+            }
+            return total > 0 && transparent * 2 >= total;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     private static void drawPart(Canvas canvas, Bitmap skin, Paint paint,
                                  int srcX, int srcY, int w, int h,
                                  int dstX, int dstY, int scale) {

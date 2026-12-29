@@ -131,25 +131,11 @@ public final class LocalSkinServer {
         sendResponse(out, "200 OK", "application/json", profile.getBytes(StandardCharsets.UTF_8), headOnly, false);
     }
 
-    /** Heuristic slim detection: the 4th column of both arm fronts is transparent on slim skins. */
     private static boolean isSlimSkin(File skinFile) {
         try {
             if (skinFile == null || !skinFile.exists()) return false;
             Bitmap bitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
-            if (bitmap == null || bitmap.getHeight() < 64) return false;
-            int s = Math.max(1, bitmap.getWidth() / 64);
-            // Right arm front: x 44..48, y 20..32 -> rightmost column x=47
-            // Left arm front (modern): x 36..40, y 52..64 -> rightmost column x=39
-            int transparent = 0, total = 0;
-            for (int y = 21; y < 32; y++) {
-                total++;
-                if ((bitmap.getPixel(47 * s, y * s) >>> 24) < 128) transparent++;
-            }
-            for (int y = 53; y < 64; y++) {
-                total++;
-                if ((bitmap.getPixel(39 * s, y * s) >>> 24) < 128) transparent++;
-            }
-            return total > 0 && transparent * 2 >= total;
+            return bitmap != null && SkinPreviewHelper.isSlimSkin(bitmap);
         } catch (Throwable ignored) {
             return false;
         }

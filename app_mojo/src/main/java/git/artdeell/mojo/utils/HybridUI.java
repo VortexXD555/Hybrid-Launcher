@@ -163,6 +163,7 @@ public final class HybridUI {
     /** Draggable 3D Minecraft skin preview (classic arms). Sharp nearest-neighbour pixels, no blur. */
     public static class SkinView3D extends View {
         private Bitmap skin;
+        private boolean slim;
         private float yaw = .42f, pitch = -.16f, lastX, lastY, downX, downY;
         private long downTime;
         private final Paint paint = new Paint();
@@ -188,6 +189,7 @@ public final class HybridUI {
 
         public void setSkin(Bitmap b) {
             skin = (b != null && b.getWidth() >= 64 && b.getHeight() >= 32) ? b : null;
+            slim = SkinPreviewHelper.isSlimSkin(skin);
             invalidate();
         }
 
@@ -257,15 +259,24 @@ public final class HybridUI {
             ArrayList<Face> f = new ArrayList<>();
             box(f, -4, -16, -4, 8, 8, 8, 0, 0, 0);
             box(f, -4, -8, -2, 8, 12, 4, 16, 16, 0);
-            box(f, -8, -8, -2, 4, 12, 4, 40, 16, 0);
+            // Arms: classic is 4 wide; slim (Alex) is 3 wide, depth stays 4, same texture origin.
+            if (slim) {
+                box(f, -7, -8, -2, 3, 12, 4, 40, 16, 0);
+            } else {
+                box(f, -8, -8, -2, 4, 12, 4, 40, 16, 0);
+            }
             box(f, -4, 4, -2, 4, 12, 4, 0, 16, 0);
-            box(f, 4, -8, -2, 4, 12, 4, modern ? 32 : 40, modern ? 48 : 16, 0);
+            if (slim) {
+                box(f, 4, -8, -2, 3, 12, 4, 32, 48, 0);
+            } else {
+                box(f, 4, -8, -2, 4, 12, 4, modern ? 32 : 40, modern ? 48 : 16, 0);
+            }
             box(f, 0, 4, -2, 4, 12, 4, modern ? 16 : 0, modern ? 48 : 16, 0);
             box(f, -4, -16, -4, 8, 8, 8, 32, 0, .5f);
             if (modern) {
                 box(f, -4, -8, -2, 8, 12, 4, 16, 32, .25f);
-                box(f, -8, -8, -2, 4, 12, 4, 40, 32, .25f);
-                box(f, 4, -8, -2, 4, 12, 4, 48, 48, .25f);
+                box(f, slim ? -7 : -8, -8, -2, slim ? 3 : 4, 12, 4, 40, 32, .25f);
+                box(f, 4, -8, -2, slim ? 3 : 4, 12, 4, 48, 48, .25f);
                 box(f, -4, 4, -2, 4, 12, 4, 0, 32, .25f);
                 box(f, 0, 4, -2, 4, 12, 4, 0, 48, .25f);
             }
