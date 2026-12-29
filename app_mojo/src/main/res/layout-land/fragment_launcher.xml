@@ -316,14 +316,13 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/news_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -334,8 +333,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_book"
                     android:tint="@color/home_text" />
@@ -355,7 +354,7 @@
             <LinearLayout
                 android:id="@+id/custom_control_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
@@ -367,8 +366,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_gamepad"
                     android:tint="@color/home_text" />
@@ -388,7 +387,7 @@
             <LinearLayout
                 android:id="@+id/install_jar_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
@@ -400,8 +399,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_package"
                     android:tint="@color/home_text" />
@@ -421,7 +420,7 @@
             <LinearLayout
                 android:id="@+id/open_files_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/ripple_glass"
@@ -433,8 +432,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_folder"
                     android:tint="@color/home_text" />
@@ -454,7 +453,7 @@
             <LinearLayout
                 android:id="@+id/share_logs_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -465,8 +464,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_share"
                     android:tint="@color/home_text" />
@@ -486,15 +485,14 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:layout_weight="1"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/worlds_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
                 android:focusable="true"
@@ -525,7 +523,7 @@
             <LinearLayout
                 android:id="@+id/packs_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -557,7 +555,7 @@
             <LinearLayout
                 android:id="@+id/import_controls_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -589,7 +587,7 @@
             <LinearLayout
                 android:id="@+id/tools_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -600,8 +598,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_filetext"
                     android:tint="@color/home_text" />
@@ -621,7 +619,7 @@
             <LinearLayout
                 android:id="@+id/social_media_button"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="88dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/ripple_glass"
                 android:clickable="true"
@@ -632,8 +630,8 @@
                 android:padding="8dp">
 
                 <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_line_chat"
                     android:tint="@color/home_text" />
@@ -650,6 +648,11 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <!-- Bottom-right cluster: selected instance card + big PLAY -->
         <LinearLayout
