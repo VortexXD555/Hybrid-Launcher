@@ -23,8 +23,18 @@ public class GamepadMapStore {
     }
 
     private static void loadIfNecessary() {
-        if(sMapStore == null) return;
+        if(sMapStore != null) return;
         load();
+    }
+
+    /** True when the JSON parses into a usable store (both maps present). */
+    public static boolean validateJson(String json) {
+        try {
+            GamepadMapStore parsed = Tools.GLOBAL_GSON.fromJson(json, GamepadMapStore.class);
+            return parsed != null && parsed.mInGameMap != null && parsed.mInMenuMap != null;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static void load() {

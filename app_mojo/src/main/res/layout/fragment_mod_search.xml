@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:translationZ="10dp"
-        android:background="@drawable/bg_mocha_pill"
+        android:background="@drawable/bg_glass_panel"
         android:paddingHorizontal="@dimen/padding_medium"
         android:paddingVertical="@dimen/padding_medium"
         android:layout_marginTop="@dimen/fragment_padding_medium"
@@ -81,56 +81,66 @@
             app:layout_constraintTop_toBottomOf="@id/search_mod_progressbar">
 
             <Button
+                android:minHeight="0dp"
+                android:minWidth="0dp"
                 android:id="@+id/tab_modpacks"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:text="Modpacks"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/primary_text"
                 android:background="@drawable/bg_mocha_card"
                 android:layout_marginEnd="4dp" />
 
             <Button
+                android:minHeight="0dp"
+                android:minWidth="0dp"
                 android:id="@+id/tab_mods"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:text="Mods"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/primary_text"
                 android:background="@drawable/bg_mocha_card"
                 android:layout_marginEnd="4dp" />
 
             <Button
+                android:minHeight="0dp"
+                android:minWidth="0dp"
                 android:id="@+id/tab_resourcepacks"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:text="Packs"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/primary_text"
                 android:background="@drawable/bg_mocha_card"
                 android:layout_marginEnd="4dp" />
 
             <Button
+                android:minHeight="0dp"
+                android:minWidth="0dp"
                 android:id="@+id/tab_shaders"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:text="Shaders"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/primary_text"
                 android:background="@drawable/bg_mocha_card"
                 android:layout_marginEnd="4dp" />
 
             <Button
+                android:minHeight="0dp"
+                android:minWidth="0dp"
                 android:id="@+id/tab_worlds"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:text="Worlds"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textColor="@color/primary_text"
                 android:background="@drawable/bg_mocha_card" />
         </LinearLayout>
@@ -169,10 +179,13 @@
     <com.kdt.mcgui.MineButton
         android:id="@+id/mineButton_import_local_modpack"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="44dp"
+        android:textSize="13sp"
         android:enabled="false"
         android:layout_marginTop="@dimen/padding_moderate"
         android:layout_marginBottom="@dimen/padding_moderate"
+        android:layout_marginStart="@dimen/fragment_padding_medium"
+        android:layout_marginEnd="@dimen/fragment_padding_medium"
         android:text="@string/import_local_modpack"
 
         app:layout_constraintEnd_toEndOf="parent"

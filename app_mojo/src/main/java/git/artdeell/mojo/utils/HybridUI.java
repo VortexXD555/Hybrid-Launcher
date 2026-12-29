@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -13,6 +15,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
@@ -37,6 +40,8 @@ public final class HybridUI {
         private float t; // 0..1
         private TextToSpeech tts;
         private boolean spoke;
+        private ValueAnimator animator;
+        private MediaPlayer chimePlayer;
 
         // 5x5 pixel letter H
         private static final String[] H = {"#...#", "#...#", "#####", "#...#", "#...#"};
@@ -52,19 +57,61 @@ public final class HybridUI {
             Intro v = new Intro(a);
             ((ViewGroup) a.getWindow().getDecorView()).addView(v, new ViewGroup.LayoutParams(-1, -1));
             v.speak(a);
+            v.playChime(a);
             ValueAnimator an = ValueAnimator.ofFloat(0f, 1f);
-            an.setDuration(4500);
+            v.animator = an;
+            an.setDuration(2800);
             an.setInterpolator(new LinearInterpolator());
             an.addUpdateListener(x -> {
                 v.t = (float) x.getAnimatedValue();
                 v.setAlpha(v.t < .85f ? 1f : (1f - v.t) / .15f);
                 v.invalidate();
-                if (v.t >= 1f && v.getParent() != null) {
-                    ((ViewGroup) v.getParent()).removeView(v);
-                    showing = false;
+                if (v.t >= 1f) {
+                    v.finishIntro();
                 }
             });
             an.start();
+        }
+
+        private void playChime(Activity a) {
+            try {
+                chimePlayer = MediaPlayer.create(a.getApplicationContext(), git.artdeell.mojo.R.raw.intro_chime);
+                if (chimePlayer != null) {
+                    chimePlayer.setOnCompletionListener(mp -> {
+                        try { mp.release(); } catch (Throwable ignored) {}
+                        if (chimePlayer == mp) chimePlayer = null;
+                    });
+                    chimePlayer.start();
+                }
+            } catch (Throwable e) {
+                Log.w("HybridUI", "Intro chime failed", e);
+                chimePlayer = null;
+            }
+        }
+
+        private void finishIntro() {
+            if (animator != null) {
+                try { animator.cancel(); } catch (Throwable ignored) {}
+                animator = null;
+            }
+            if (chimePlayer != null) {
+                try { chimePlayer.stop(); } catch (Throwable ignored) {}
+                try { chimePlayer.release(); } catch (Throwable ignored) {}
+                chimePlayer = null;
+            }
+            if (getParent() != null) {
+                ((ViewGroup) getParent()).removeView(this);
+            }
+            showing = false;
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent event) {
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                finishIntro();
+                return true;
+            }
+            return super.onTouchEvent(event);
         }
 
         private void speak(Activity a) {
@@ -108,7 +155,16 @@ public final class HybridUI {
         protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             if (w == 0 || h == 0) return;
-            c.drawColor(0xFF120D0A);
+            // Deep-space backdrop with violet/teal glows (Volt-style intro)
+            c.drawColor(0xFF07070F);
+            float glowR = Math.max(w, h) * 0.55f;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0x337C5CFF);
+            c.drawCircle(w * 0.28f, h * 0.30f, glowR * (0.55f + 0.1f * t), p);
+            p.setColor(0x2622D3C5);
+            c.drawCircle(w * 0.74f, h * 0.72f, glowR * (0.5f + 0.08f * t), p);
+            p.setColor(0x1AFFFFFF);
+            c.drawCircle(w * 0.5f, h * 0.42f, glowR * 0.42f, p);
             float cell = Math.min(w, h) / 13f;
             float left = w / 2f - cell * 2.5f, top = h / 2f - cell * 4.6f;
             int i = 0;
@@ -119,7 +175,9 @@ public final class HybridUI {
                     float e = 1f - (1f - k) * (1f - k) * (1f - k);
                     float x = left + col * cell, y = top + r * cell - (1f - e) * h * .6f;
                     p.setAlpha(255);
-                    p.setColor(col < 2 ? 0xFFA77B59 : col > 2 ? 0xFFC58D62 : 0xFF805B43);
+                    p.setShadowLayer(cell * 0.35f, 0f, 0f,
+                            col < 2 ? 0xFF7C5CFF : col > 2 ? 0xFF22D3C5 : 0xFF9A7CFF);
+                    p.setColor(col < 2 ? 0xFF7C5CFF : col > 2 ? 0xFF22D3C5 : 0xFF9A7CFF);
                     c.drawRect(x + 2, y + 2, x + cell - 2, y + cell - 2, p);
                     p.setColor(0x40F4E8D9);
                     c.drawRect(x + 2, y + 2, x + cell - 2, y + cell * .2f, p);
@@ -128,7 +186,8 @@ public final class HybridUI {
 
             float titleK = Math.max(0f, Math.min(1f, (t - .35f) / .25f));
             float titleY = top + cell * 6.4f + (1f - titleK) * cell * .8f;
-            p.setColor(0xFFF4E8D9);
+            p.setShadowLayer(0f, 0f, 0f, 0);
+            p.setColor(0xFFF4F6FB);
             p.setAlpha((int) (255 * titleK));
             p.setTextAlign(Paint.Align.CENTER);
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
@@ -138,7 +197,7 @@ public final class HybridUI {
             try { p.setLetterSpacing(0f); } catch (Throwable ignored) {}
 
             float subK = Math.max(0f, Math.min(1f, (t - .5f) / .25f));
-            p.setColor(0xFFB99A7D);
+            p.setColor(0xFF8B93A7);
             p.setAlpha((int) (255 * subK));
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
             p.setTextSize(cell * .52f);
@@ -150,12 +209,28 @@ public final class HybridUI {
             float barX = (w - barW) / 2f;
             float barY = titleY + cell * 1.7f;
             p.setAlpha(255);
-            p.setColor(0xFF493326);
+            p.setColor(0xFF252B3D);
             c.drawRoundRect(new RectF(barX, barY, barX + barW, barY + barH), barH / 2f, barH / 2f, p);
             float fill = barW * Math.max(0f, Math.min(1f, t));
             if (fill > 1f) {
-                p.setColor(Color.WHITE);
+                p.setShader(new LinearGradient(barX, 0f, barX + barW, 0f,
+                        0xFF7C5CFF, 0xFF22D3C5, Shader.TileMode.CLAMP));
                 c.drawRoundRect(new RectF(barX, barY, barX + fill, barY + barH), barH / 2f, barH / 2f, p);
+                p.setShader(null);
+            }
+
+            // Diagonal shine sweep across the logo while it settles in
+            float sweep = (t - 0.15f) / 0.5f;
+            if (sweep > 0f && sweep < 1.4f) {
+                p.setColor(0x33FFFFFF);
+                float sx = left + cell * 5f * sweep - cell * 1.2f;
+                android.graphics.Path shine = new android.graphics.Path();
+                shine.moveTo(sx, top - cell * 0.6f);
+                shine.lineTo(sx + cell * 0.9f, top - cell * 0.6f);
+                shine.lineTo(sx + cell * 0.2f, top + cell * 5.6f);
+                shine.lineTo(sx - cell * 0.7f, top + cell * 5.6f);
+                shine.close();
+                c.drawPath(shine, p);
             }
         }
     }

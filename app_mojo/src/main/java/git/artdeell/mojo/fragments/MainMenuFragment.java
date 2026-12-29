@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Point;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -31,6 +32,8 @@ import git.artdeell.mojo.authenticator.accounts.Account;
 import git.artdeell.mojo.authenticator.accounts.Accounts;
 
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.input.LayoutConverter;
+import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
@@ -59,27 +62,105 @@ public class MainMenuFragment extends Fragment {
                 if (uri == null || getContext() == null) return;
                 final Context importContext = getContext();
                 MojoApplication.sExecutorService.execute(() -> {
+                    String message;
                     try {
-                        File storeFile = new File(Tools.DIR_DATA, "gamepad_map.json");
-                        if (storeFile.exists()) {
-                            File backup = new File(Tools.DIR_DATA, "gamepad_map.json.bak");
-                            try (InputStream in = new FileInputStream(storeFile);
-                                 FileOutputStream out = new FileOutputStream(backup)) {
-                                copyStream(in, out);
-                            }
-                        }
-                        try (InputStream in = importContext.getContentResolver().openInputStream(uri);
-                             FileOutputStream out = new FileOutputStream(storeFile)) {
-                            if (in == null) throw new IOException("Could not open selected file");
-                            copyStream(in, out);
-                        }
-                        GamepadMapStore.load();
-                        Tools.runOnUiThread(() -> Toast.makeText(importContext, "Controls imported", Toast.LENGTH_LONG).show());
+                        message = importControlsFrom(importContext, uri);
                     } catch (Exception e) {
-                        Tools.runOnUiThread(() -> Toast.makeText(importContext, "Import failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                        message = "Import failed: " + (e.getMessage() != null ? e.getMessage() : e.toString());
                     }
+                    final String resultMessage = message;
+                    Tools.runOnUiThread(() -> Toast.makeText(importContext, resultMessage, Toast.LENGTH_LONG).show());
                 });
             });
+
+    /**
+     * Imports a control file picked by the user. Two formats exist and are
+     * auto-detected: touch layouts (plain JSON or a .zip holding layout.json
+     * + bitmaps, installed into the control-map folder and set as the
+     * default controls for every instance) and gamepad maps
+     * (gamepad_map.json, installed into the data folder).
+     */
+    private String importControlsFrom(Context context, android.net.Uri uri) throws Exception {
+        File tempFile = new File(Tools.DIR_DATA, "imported_controls.tmp");
+        try (InputStream in = context.getContentResolver().openInputStream(uri);
+             FileOutputStream out = new FileOutputStream(tempFile)) {
+            if (in == null) throw new IOException("Could not open selected file");
+            copyStream(in, out);
+        }
+        if (tempFile.length() == 0) throw new IOException("The selected file is empty");
+
+        // Touch layouts exported by the controls editor are ZIP archives.
+        boolean isZip = false;
+        try (FileInputStream fis = new FileInputStream(tempFile)) {
+            int b1 = fis.read(), b2 = fis.read();
+            isZip = (b1 == 'P' && b2 == 'K');
+        }
+
+        String message;
+        if (isZip || looksLikeTouchLayout(tempFile)) {
+            installTouchLayout(tempFile, isZip);
+            message = "Touch controls imported";
+        } else if (GamepadMapStore.validateJson(Tools.read(tempFile.getAbsolutePath()))) {
+            File storeFile = new File(Tools.DIR_DATA, "gamepad_map.json");
+            File backup = new File(Tools.DIR_DATA, "gamepad_map.json.bak");
+            if (storeFile.exists()) {
+                try (InputStream in = new FileInputStream(storeFile);
+                     FileOutputStream out = new FileOutputStream(backup)) {
+                    copyStream(in, out);
+                }
+            }
+            try (InputStream in = new FileInputStream(tempFile);
+                 FileOutputStream out = new FileOutputStream(storeFile)) {
+                copyStream(in, out);
+            }
+            GamepadMapStore.load();
+            message = "Gamepad controls imported";
+        } else {
+            try { tempFile.delete(); } catch (Throwable ignored) {}
+            throw new IOException("Unrecognized control file. Choose a touch layout exported from Hybrid Launcher controls, or a gamepad map.");
+        }
+        try { tempFile.delete(); } catch (Throwable ignored) {}
+        return message;
+    }
+
+    private boolean looksLikeTouchLayout(File file) {
+        try {
+            String content = Tools.read(file.getAbsolutePath());
+            if (content == null) return false;
+            String trimmed = content.trim();
+            if (!trimmed.startsWith("{")) return false;
+            return trimmed.contains("\"version\"") || trimmed.contains("\"buttons\"")
+                    || trimmed.contains("\"joystick\"") || trimmed.contains("\"dpad\"");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void installTouchLayout(File tempFile, boolean isZip) throws Exception {
+        File controlsDir = new File(Tools.CTRLMAP_PATH);
+        if (!controlsDir.exists() && !controlsDir.mkdirs()) {
+            throw new IOException("Could not create the controls folder");
+        }
+        // Validate with the same loader the game uses, before installing.
+        Point size = new Point(1280, 720);
+        LayoutConverter.loadAndConvertIfNecessary(size, tempFile.getAbsolutePath());
+
+        new File(controlsDir, "imported_layout.json").delete();
+        new File(controlsDir, "imported_layout.zip").delete();
+        File installed = new File(controlsDir, isZip ? "imported_layout.zip" : "imported_layout.json");
+        try (InputStream in = new FileInputStream(tempFile);
+             FileOutputStream out = new FileOutputStream(installed)) {
+            copyStream(in, out);
+        }
+
+        // Make it the default controls layout for all instances.
+        try {
+            LauncherPreferences.DEFAULT_PREF.edit()
+                    .putString("defaultCtrl", installed.getAbsolutePath())
+                    .apply();
+            LauncherPreferences.PREF_DEFAULTCTRL_PATH = installed.getAbsolutePath();
+        } catch (Throwable ignored) {}
+    }
 
     private static void copyStream(InputStream in, FileOutputStream out) throws IOException {
         byte[] buffer = new byte[8192];

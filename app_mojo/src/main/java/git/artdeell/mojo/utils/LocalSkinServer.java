@@ -40,7 +40,16 @@ public final class LocalSkinServer {
             sInstance = new LocalSkinServer();
         }
         sInstance.mUsername = username != null ? username : "Player";
-        sInstance.mUuid = profileId != null ? profileId.replace("-", "") : "00000000000000000000000000000000";
+        String cleaned = profileId != null ? profileId.replace("-", "").trim() : "";
+        if (cleaned.isEmpty() || cleaned.equalsIgnoreCase("00000000000000000000000000000000")) {
+            // Local accounts store a zero UUID; Minecraft's offline profile uses
+            // the name-based UUID of "OfflinePlayer:<name>". Serve that id so the
+            // game matches the profile to the player it is rendering.
+            cleaned = java.util.UUID.nameUUIDFromBytes(
+                    ("OfflinePlayer:" + sInstance.mUsername).getBytes(StandardCharsets.UTF_8))
+                    .toString().replace("-", "");
+        }
+        sInstance.mUuid = cleaned;
         if (sInstance.mServerSocket == null || sInstance.mServerSocket.isClosed()) {
             try {
                 sInstance.mServerSocket = new ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"));

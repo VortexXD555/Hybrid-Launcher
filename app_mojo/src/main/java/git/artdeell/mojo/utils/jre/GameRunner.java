@@ -34,9 +34,11 @@ import git.artdeell.mojo.utils.MCOptionUtils;
 import git.artdeell.mojo.utils.OldVersionsUtils;
 import git.artdeell.mojo.utils.plugins.LibraryPlugin;
 
+import java.nio.charset.StandardCharsets;
 import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -423,16 +425,38 @@ public class GameRunner {
         }
     }
 
+    // Local accounts are created with a zero profile UUID, but Minecraft's
+    // offline mode derives the player UUID from the username
+    // ("OfflinePlayer:<name>"). Use that derived UUID everywhere (launch
+    // args and the local skin server profile) so the game can match the
+    // skin profile to the player it renders.
+    private static String effectiveProfileId(Account account) {
+        String pid = account.profileId;
+        boolean blank = pid == null || pid.trim().isEmpty()
+                || pid.replace("-", "").equalsIgnoreCase("00000000000000000000000000000000");
+        if (blank && isLocalAccount(account)) {
+            return UUID.nameUUIDFromBytes(
+                    ("OfflinePlayer:" + account.username).getBytes(StandardCharsets.UTF_8)).toString();
+        }
+        return pid != null ? pid : "00000000000000000000000000000000";
+    }
+
     private static boolean addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
-        String injectorUrl = account.authType.injectorUrl;
+        String injectorUrl = null;
         boolean localSkinServer = false;
-        // Offline (local) accounts with a selected skin get HMCL-style treatment:
-        // a small local Yggdrasil-compatible server serves the signed profile and
-        // the game is launched with -javaagent:authlib-injector.jar=<local url>.
-        // Microsoft/ElyBy accounts keep their real profile/auth flow untouched.
-        if(injectorUrl == null && isLocalAccount(account)) {
-            injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(account.username, account.profileId);
+        // A custom skin uploaded in the launcher (skins/custom_skin.png) is
+        // served by a small local Yggdrasil-compatible server (HMCL-style,
+        // signed profile) and injected via authlib-injector, so the uploaded
+        // skin actually shows in-world. Applies to every account type except
+        // AUTHLIB, whose own server provides the profile/skin.
+        if (account.authType != AuthType.AUTHLIB
+                && new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png").exists()) {
+            injectorUrl = git.artdeell.mojo.utils.LocalSkinServer.startIfSkinPresent(
+                    account.username, effectiveProfileId(account));
             localSkinServer = injectorUrl != null;
+        }
+        if (injectorUrl == null) {
+            injectorUrl = account.authType.injectorUrl;
         }
         if(injectorUrl == null && account.authType == AuthType.AUTHLIB) {
             injectorUrl = account.authServerUrl;
@@ -520,7 +544,7 @@ public class GameRunner {
         varArgMap.put("auth_session", profile.accessToken); // For legacy versions of MC
         varArgMap.put("auth_access_token", profile.accessToken);
         varArgMap.put("auth_player_name", username);
-        varArgMap.put("auth_uuid", profile.profileId.replace("-", ""));
+        varArgMap.put("auth_uuid", effectiveProfileId(profile).replace("-", ""));
         varArgMap.put("auth_xuid", profile.xuid);
         varArgMap.put("assets_root", Tools.ASSETS_PATH);
         varArgMap.put("assets_index_name", versionInfo.assets);
