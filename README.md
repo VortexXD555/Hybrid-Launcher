@@ -6,7 +6,7 @@
 
 [![Android CI](https://github.com/VortexXD555/Hybrid-Launcher/workflows/Android%20CI/badge.svg)](https://github.com/VortexXD555/Hybrid-Launcher/actions)
 
-* Hybrid Launcher is a Minecraft: Java Edition launcher for Android, based on [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher) and [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher).
+* Hybrid Launcher is a Minecraft: Java Edition launcher for Android, based on [MojoLauncher](https://github.com/VortexXD555/MojoLauncher) and [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher).
 
 * It can run almost every version of Minecraft, allowing you to use .jar only installers to install modloaders such as [Forge](https://files.minecraftforge.net/) and [Fabric](http://fabricmc.net/) and mods like [OptiFine](https://optifine.net).
 
@@ -63,7 +63,7 @@ If you are building on Windows:
 - Probably more, that's why we have a bug tracker ;) 
 
 ## License
-- MojoLauncher is licensed under [GNU LGPLv3](https://github.com/MojoLauncher/MojoLauncher/blob/v3_openjdk/LICENSE).
+- MojoLauncher is licensed under [GNU LGPLv3](https://github.com/VortexXD555/MojoLauncher/blob/v3_openjdk/LICENSE).
 
 ## Contributing
 Contributions are welcome! We appreciate any type of contribution, not only code. For example, you can help the wiki shape up. You can help the [translation](https://mojolauncher.ru/translate/translator.html) too!
@@ -76,11 +76,11 @@ Any code change to this repository should be submitted as a pull request. The de
 - Android Support Libraries: [Apache License 2.0](https://android.googlesource.com/platform/prebuilts/maven_repo/android/+/master/NOTICE.txt).
 - [Holy GL4ES](https://github.com/artdeell/gl4es_extra_extra/): [MIT License](https://github.com/ptitSeb/gl4es/blob/master/LICENSE).
 - [OpenJDK](https://github.com/PojavLauncherTeam/openjdk-multiarch-jdk8u): [GNU GPLv2 License](https://openjdk.java.net/legal/gplv2+ce.html).
-- [GLFW](https://github.com/MojoLauncher/glfw): [zlib license](https://github.com/MojoLauncher/glfw/blob/glfw34/LICENSE.md)
-- [SDL](https://github.com/MojoLauncher/MojoSDL): [zlib license](https://github.com/MojoLauncher/MojoSDL/blob/main/LICENSE.txt)
-- [LWJGL2-GLFW](https://github.com/MojoLauncher/lwjgl2-glfw): 3-Clause BSD license
+- [GLFW](https://github.com/VortexXD555/glfw): [zlib license](https://github.com/VortexXD555/glfw/blob/glfw34/LICENSE.md)
+- [SDL](https://github.com/VortexXD555/MojoSDL): [zlib license](https://github.com/VortexXD555/MojoSDL/blob/main/LICENSE.txt)
+- [LWJGL2-GLFW](https://github.com/VortexXD555/lwjgl2-glfw): 3-Clause BSD license
 - [LWJGL3](https://github.com/LWJGL/lwjgl3): [BSD-3 License](https://github.com/LWJGL/lwjgl3/blob/master/LICENSE.md).
-- [mojoexec](https://github.com/MojoLauncher/mojoexec): [MIT License](https://github.com/MojoLauncher/mojoexec/blob/master/LICENSE)
+- [mojoexec](https://github.com/VortexXD555/mojoexec): [MIT License](https://github.com/VortexXD555/mojoexec/blob/master/LICENSE)
 - [Mesa 3D Graphics Library](https://gitlab.freedesktop.org/mesa/mesa): [MIT License](https://docs.mesa3d.org/license.html).
 - [pro-grade](https://github.com/pro-grade/pro-grade) (Java sandboxing security manager): [Apache License 2.0](https://github.com/pro-grade/pro-grade/blob/master/LICENSE.txt).
 - [Authlib-Injector](https://github.com/yushijinhun/authlib-injector) (Used for authorisation via ely.by): [AGPL-3.0](https://github.com/yushijinhun/authlib-injector/blob/develop/LICENSE).
