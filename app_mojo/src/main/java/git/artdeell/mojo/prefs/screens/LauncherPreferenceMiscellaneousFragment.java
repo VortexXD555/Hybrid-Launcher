@@ -113,7 +113,7 @@ public class LauncherPreferenceMiscellaneousFragment extends LauncherPreferenceF
         diagnosticsPreference.setOnPreferenceClickListener(preference -> {
             try {
                 git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
-                File gameDir = instance != null ? instance.getGameDirectory() : Tools.DIR_GAME_HOME;
+                File gameDir = instance != null ? instance.getGameDirectory() : new File(Tools.DIR_GAME_HOME);
                 File logFile = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
                 git.artdeell.mojo.utils.HybridTools.show(getLauncherActivity(), gameDir, logFile);
             } catch (Exception e) {

@@ -1,5 +1,6 @@
 package git.artdeell.mojo.fragments;
 
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.EditText;
