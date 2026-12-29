@@ -91,6 +91,8 @@ public class MainMenuFragment extends Fragment {
                     skin3d.setSkin(skinBitmap);
                 }
             }
+            // Drag rotates the model; a quick tap (no drag) opens the Skin Manager.
+            skin3d.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         } else if (mainMenuSkinPreview instanceof ImageView) {
             ImageView iv = (ImageView) mainMenuSkinPreview;
             File skinFile = new File(git.artdeell.mojo.Tools.DIR_GAME_HOME, "skins/custom_skin.png");

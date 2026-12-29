@@ -29,9 +29,15 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
 
 public class ModrinthApi implements ModpackApi{
     private final ApiHandler mApiHandler;
@@ -110,10 +116,21 @@ public class ModrinthApi implements ModpackApi{
             JsonObject version = response.get(i).getAsJsonObject();
             names[i] = version.get("name").getAsString();
             mcNames[i] = version.get("game_versions").getAsJsonArray().get(0).getAsString();
-            urls[i] = version.get("files").getAsJsonArray().get(0).getAsJsonObject().get("url").getAsString();
+            // Prefer the primary file (some versions ship an extra source file first)
+            JsonArray files = version.getAsJsonArray("files");
+            JsonObject file = files != null && files.size() > 0 ? files.get(0).getAsJsonObject() : null;
+            if (files != null) {
+                for (int f = 0; f < files.size(); f++) {
+                    JsonObject candidate = files.get(f).getAsJsonObject();
+                    if (candidate.has("primary") && candidate.get("primary").getAsBoolean()) {
+                        file = candidate;
+                        break;
+                    }
+                }
+            }
+            urls[i] = file != null && file.has("url") ? file.get("url").getAsString() : "";
             // Assume there may not be hashes, in case the API changes
-            JsonObject hashesMap = version.getAsJsonArray("files").get(0).getAsJsonObject()
-                    .get("hashes").getAsJsonObject();
+            JsonObject hashesMap = (file != null && file.has("hashes")) ? file.getAsJsonObject("hashes") : null;
             if(hashesMap == null || hashesMap.get("sha1") == null){
                 hashes[i] = null;
                 continue;
@@ -158,22 +175,73 @@ public class ModrinthApi implements ModpackApi{
         return null;
     }
 
+    private static String deriveSelectedMcVersion() {
+        try {
+            Instance instance = Instances.loadSelectedInstance();
+            if (instance == null || instance.versionId == null) return null;
+            String v = instance.versionId.trim();
+            if (v.equals("latest_release") || v.equals("latest_snapshot")) return null;
+            if (v.matches("\\d+\\.\\d+(\\.\\d+)?.*")) {
+                return v.split("[^0-9.]")[0];
+            }
+            int idx = v.lastIndexOf('-');
+            if (idx >= 0) {
+                String tail = v.substring(idx + 1);
+                if (tail.matches("\\d+\\.\\d+(\\.\\d+)?")) return tail;
+            }
+            return null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     private LoaderInstaller installMrpack(File mrpackFile, File instanceDestination) throws IOException {
         try (ZipFile modpackZipFile = new ZipFile(mrpackFile)){
             if (modpackZipFile.getEntry("modrinth.index.json") == null) {
+                // Single-file content (mod / resource pack / shader): scan the zip to
+                // classify it, then install with the extension Minecraft actually loads
+                // (.jar for mods, .zip for packs/shaders -- never a temp extension).
+                boolean hasPackMcmeta = false;
+                boolean hasShaders = false;
+                boolean isModJar = false;
+                Enumeration<? extends ZipEntry> entries = modpackZipFile.entries();
+                while (entries.hasMoreElements()) {
+                    String entryName = entries.nextElement().getName();
+                    if (entryName.equals("pack.mcmeta")) {
+                        hasPackMcmeta = true;
+                    } else if (entryName.startsWith("shaders/")) {
+                        hasShaders = true;
+                    } else if (entryName.equals("fabric.mod.json")
+                            || entryName.equals("quilt.mod.json")
+                            || entryName.equals("META-INF/mods.toml")
+                            || entryName.equals("mcmod.info")) {
+                        isModJar = true;
+                    }
+                }
+                String lowerName = mrpackFile.getName().toLowerCase(Locale.ROOT);
                 File targetDir;
-                if (modpackZipFile.getEntry("pack.mcmeta") != null) {
-                    targetDir = new File(instanceDestination, "resourcepacks");
-                } else if (modpackZipFile.getEntry("shaders/") != null || modpackZipFile.getEntry("shaders/composite.fsh") != null) {
+                String ext;
+                if (hasShaders) {
                     targetDir = new File(instanceDestination, "shaderpacks");
-                } else {
+                    ext = "zip";
+                } else if (hasPackMcmeta) {
+                    targetDir = new File(instanceDestination, "resourcepacks");
+                    ext = "zip";
+                } else if (isModJar || lowerName.endsWith(".jar")) {
                     targetDir = new File(instanceDestination, "mods");
+                    ext = "jar";
+                } else {
+                    targetDir = new File(instanceDestination, "resourcepacks");
+                    ext = "zip";
                 }
                 if (!targetDir.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     targetDir.mkdirs();
                 }
-                File targetFile = new File(targetDir, mrpackFile.getName());
+                String baseName = mrpackFile.getName();
+                int dot = baseName.lastIndexOf('.');
+                if (dot > 0) baseName = baseName.substring(0, dot);
+                File targetFile = new File(targetDir, baseName + "." + ext);
                 org.apache.commons.io.FileUtils.copyFile(mrpackFile, targetFile);
                 return null;
             }

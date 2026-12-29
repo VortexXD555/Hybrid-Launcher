@@ -104,6 +104,7 @@ public class SkinManagerFragment extends Fragment {
                 if (!isAdded()) return;
                 mFetchButton.setEnabled(true);
                 if (success) {
+                    syncSkinResourcePack();
                     Toast.makeText(requireContext(), "Skin downloaded for " + username, Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(requireContext(), "Could not fetch skin for " + username, Toast.LENGTH_SHORT).show();
@@ -156,7 +157,10 @@ public class SkinManagerFragment extends Fragment {
         try {
             git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
             if (instance != null && instance.getGameDirectory() != null) {
-                git.artdeell.mojo.utils.SkinPreviewHelper.generateSkinResourcePack(mSkinFile, instance.getGameDirectory());
+                // Generate the pack AND auto-enable it in options.txt so the skin
+                // applies in-game on Play without manual resource-pack enabling.
+                git.artdeell.mojo.utils.SkinPreviewHelper.installSkinResourcePack(
+                        mSkinFile, instance.getGameDirectory(), instance.versionId);
             }
         } catch (Exception ignored) {
         }
@@ -166,6 +170,15 @@ public class SkinManagerFragment extends Fragment {
         if (file != null && file.exists()) {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
+        }
+        if (file == mSkinFile) {
+            try {
+                git.artdeell.mojo.instances.Instance instance = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+                if (instance != null && instance.getGameDirectory() != null) {
+                    git.artdeell.mojo.utils.SkinPreviewHelper.removeSkinResourcePack(instance.getGameDirectory());
+                }
+            } catch (Exception ignored) {
+            }
         }
         refreshPreview();
     }
@@ -200,9 +213,9 @@ public class SkinManagerFragment extends Fragment {
         mRemoveCapeButton.setEnabled(hasCape);
 
         if (hasSkin && hasCape) {
-            mStatusText.setText("Custom skin & cape active");
+            mStatusText.setText("Custom skin & cape active — applies in game on Play");
         } else if (hasSkin) {
-            mStatusText.setText("Custom skin active");
+            mStatusText.setText("Custom skin active — applies in game on Play");
         } else if (hasCape) {
             mStatusText.setText("Custom cape active");
         } else {

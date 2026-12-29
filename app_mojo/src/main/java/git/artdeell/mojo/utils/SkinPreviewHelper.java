@@ -5,13 +5,19 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
+import git.artdeell.mojo.Tools;
 
 public final class SkinPreviewHelper {
     private SkinPreviewHelper() {}
@@ -130,6 +136,10 @@ public final class SkinPreviewHelper {
      * replaces Steve/Alex textures across Minecraft versions.
      */
     public static void generateSkinResourcePack(File skinFile, File gameDir) {
+        generateSkinResourcePack(skinFile, gameDir, null);
+    }
+
+    public static void generateSkinResourcePack(File skinFile, File gameDir, String versionId) {
         if (skinFile == null || !skinFile.exists() || gameDir == null) return;
         File packsDir = new File(gameDir, "resourcepacks");
         if (!packsDir.exists()) {
@@ -139,7 +149,7 @@ public final class SkinPreviewHelper {
         File outZip = new File(packsDir, "HybridSkin.zip");
         byte[] skinBytes = readAllBytes(skinFile);
         if (skinBytes == null) return;
-        String meta = "{\"pack\":{\"pack_format\":3,\"description\":\"Hybrid Launcher Custom Skin\"}}";
+        String meta = packMetaForVersion(versionId);
         String[] paths = {
                 "assets/minecraft/textures/entity/steve.png",
                 "assets/minecraft/textures/entity/alex.png",
@@ -157,6 +167,154 @@ public final class SkinPreviewHelper {
             }
         } catch (IOException ignored) {
         }
+    }
+
+    private static String packMetaForVersion(String versionId) {
+        int format = packFormatForVersion(versionId);
+        // min/max range keeps the pack loadable on 1.21.4+; older versions ignore it and use pack_format.
+        return "{\"pack\":{\"pack_format\":" + format
+                + ",\"min_format\":0,\"max_format\":9999"
+                + ",\"description\":\"Hybrid Launcher Custom Skin\"}}";
+    }
+
+    private static int packFormatForVersion(String versionId) {
+        if (versionId == null) return 34;
+        String v = versionId.trim();
+        String candidate = v;
+        if (!v.matches("\\d+\\.\\d+(\\.\\d+)?.*")) {
+            int idx = v.lastIndexOf('-');
+            if (idx >= 0) candidate = v.substring(idx + 1);
+            else return 34;
+        }
+        try {
+            String numeric = candidate.split("[^0-9.]")[0];
+            String[] parts = numeric.split("\\.");
+            int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            int patch = parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
+            if (minor == 21) {
+                if (patch >= 5) return 55;
+                if (patch >= 4) return 46;
+                if (patch >= 2) return 42;
+                return 34;
+            }
+            if (minor == 20) {
+                if (patch >= 5) return 32;
+                if (patch >= 3) return 22;
+                if (patch == 2) return 18;
+                return 15;
+            }
+            if (minor == 19) {
+                if (patch >= 4) return 13;
+                if (patch == 3) return 12;
+                return 9;
+            }
+            if (minor == 18) return 8;
+            if (minor == 17) return 7;
+            if (minor == 16) return patch >= 2 ? 6 : 5;
+            if (minor >= 13) return 3;
+            return 3;
+        } catch (Exception e) {
+            return 34;
+        }
+    }
+
+    /** Generate HybridSkin.zip into gameDir and mark it enabled in options.txt (no manual enabling needed). */
+    public static void installSkinResourcePack(File skinFile, File gameDir, String versionId) {
+        generateSkinResourcePack(skinFile, gameDir, versionId);
+        setSkinPackEnabled(gameDir, true);
+    }
+
+    /** Delete HybridSkin.zip from gameDir and remove it from options.txt. */
+    public static void removeSkinResourcePack(File gameDir) {
+        if (gameDir == null) return;
+        File zip = new File(new File(gameDir, "resourcepacks"), "HybridSkin.zip");
+        if (zip.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            zip.delete();
+        }
+        setSkinPackEnabled(gameDir, false);
+    }
+
+    /**
+     * Called on every game launch: if a custom skin is set, (re)installs the auto-enabled
+     * skin resource pack into the launching instance; otherwise cleans it up. This makes the
+     * custom skin appear in-game even when the authlib-injector profile path is unavailable
+     * (e.g. very new Minecraft versions), with no manual resource-pack enabling.
+     */
+    public static void syncSkinForLaunch(File gameDir, String versionId) {
+        if (gameDir == null) return;
+        try {
+            File skin = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
+            if (skin.exists()) {
+                installSkinResourcePack(skin, gameDir, versionId);
+            } else {
+                removeSkinResourcePack(gameDir);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void setSkinPackEnabled(File gameDir, boolean enabled) {
+        if (gameDir == null) return;
+        File options = new File(gameDir, "options.txt");
+        try {
+            List<String> lines = new ArrayList<>();
+            if (options.exists()) {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(options), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        lines.add(line);
+                    }
+                }
+            }
+            boolean found = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                if (line.startsWith("resourcePacks:")) {
+                    found = true;
+                    String value = line.substring("resourcePacks:".length());
+                    String updated = enabled ? enableSkinPackIn(value) : disableSkinPackIn(value);
+                    lines.set(i, "resourcePacks:" + updated);
+                }
+            }
+            if (!found) {
+                if (!enabled) return;
+                lines.add("resourcePacks:[\"vanilla\",\"file/HybridSkin.zip\"]");
+            }
+            StringBuilder sb = new StringBuilder();
+            for (String l : lines) {
+                sb.append(l).append('\n');
+            }
+            try (FileOutputStream fos = new FileOutputStream(options)) {
+                fos.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private static String enableSkinPackIn(String value) {
+        if (value.contains("file/HybridSkin.zip")) return value;
+        String t = value.trim();
+        if (t.startsWith("[")) {
+            int close = t.lastIndexOf(']');
+            if (close < 0) return value;
+            String before = t.substring(0, close).trim();
+            String insert = before.equals("[") ? "\"file/HybridSkin.zip\"" : ",\"file/HybridSkin.zip\"";
+            return t.substring(0, close) + insert + t.substring(close);
+        }
+        if (t.isEmpty()) return "file/HybridSkin.zip";
+        return t + ",file/HybridSkin.zip";
+    }
+
+    private static String disableSkinPackIn(String value) {
+        String v = value;
+        v = v.replace(",\"file/HybridSkin.zip\"", "");
+        v = v.replace("\"file/HybridSkin.zip\",", "");
+        v = v.replace("\"file/HybridSkin.zip\"", "");
+        v = v.replace(",file/HybridSkin.zip", "");
+        v = v.replace("file/HybridSkin.zip,", "");
+        v = v.replace("file/HybridSkin.zip", "");
+        return v;
     }
 
     private static byte[] readAllBytes(File file) {

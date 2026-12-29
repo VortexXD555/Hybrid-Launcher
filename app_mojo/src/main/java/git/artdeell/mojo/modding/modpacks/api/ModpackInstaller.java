@@ -41,11 +41,24 @@ public class ModpackInstaller {
                     copySubdirIfExists(new File(instance.getGameDirectory(), "resourcepacks"), new File(targetDir, "resourcepacks"));
                     copySubdirIfExists(new File(instance.getGameDirectory(), "shaderpacks"), new File(targetDir, "shaderpacks"));
                     copySubdirIfExists(new File(instance.getGameDirectory(), "mods"), new File(targetDir, "mods"));
-                    org.apache.commons.io.FileUtils.deleteQuietly(instance.getGameDirectory());
+                    // Remove the temporary instance completely (its folder doubles as its
+                    // instance record, so no phantom instance is left in the spinner).
+                    try {
+                        Instances.removeInstance(instance);
+                    } catch (IOException ignored) {
+                    }
                     String targetName = previousInstance.name;
-                    ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed into " + targetName, Toast.LENGTH_SHORT).show());
+                    ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed into " + targetName, Toast.LENGTH_LONG).show());
                 } else {
-                    ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed successfully!", Toast.LENGTH_SHORT).show());
+                    // No previously selected instance: keep the downloaded content in this
+                    // instance instead of stranding it in a throwaway folder.
+                    try {
+                        instance.versionId = Instance.VERSION_LATEST_RELEASE;
+                        instance.write();
+                        Instances.setSelectedInstance(instance);
+                    } catch (Exception ignored) {
+                    }
+                    ContextExecutor.executeActivity(activity -> Toast.makeText(activity, "Installed into " + instance.name, Toast.LENGTH_LONG).show());
                 }
                 return null;
             }
@@ -93,7 +106,10 @@ public class ModpackInstaller {
             modpackName = modpackName.substring(0,255);
         }
 
-        File modpackFile = new File(Tools.DIR_CACHE, modpackName + ".cf");
+        // Keep the real extension (.jar/.zip/.mrpack) from the download URL: single
+        // mods/packs/shaders are later copied into the game folder under this name, and
+        // Minecraft/Fabric only loads .jar mods and .zip packs/shaders.
+        File modpackFile = new File(Tools.DIR_CACHE, modpackName + "." + extensionFromUrl(versionUrl));
 
         byte[] downloadBuffer = new byte[8192];
         try {
@@ -121,8 +137,29 @@ public class ModpackInstaller {
             dstDir.mkdirs();
         }
         for (File f : files) {
-            org.apache.commons.io.FileUtils.copyFile(f, new File(dstDir, f.getName()));
+            File dst = new File(dstDir, f.getName());
+            if (f.isDirectory()) {
+                org.apache.commons.io.FileUtils.copyDirectory(f, dst);
+            } else {
+                org.apache.commons.io.FileUtils.copyFile(f, dst);
+            }
         }
+    }
+
+    private static String extensionFromUrl(String url) {
+        if (url == null) return "zip";
+        String u = url;
+        int q = u.indexOf('?');
+        if (q >= 0) u = u.substring(0, q);
+        int h = u.indexOf('#');
+        if (h >= 0) u = u.substring(0, h);
+        int slash = u.lastIndexOf('/');
+        String last = slash >= 0 ? u.substring(slash + 1) : u;
+        int dot = last.lastIndexOf('.');
+        if (dot < 0) return "zip";
+        String ext = last.substring(dot + 1).toLowerCase(Locale.ROOT);
+        if (ext.equals("jar") || ext.equals("zip") || ext.equals("mrpack")) return ext;
+        return "zip";
     }
 
     public interface InstallFunction {
