@@ -27,7 +27,7 @@
         android:dropDownWidth="wrap_content"
         android:dropDownVerticalOffset="@dimen/_42sdp"
         android:paddingEnd="8dp"
-        android:visibility="gone"
+        android:visibility="invisible"
 
         app:layout_constraintEnd_toStartOf="@id/download_button"
         app:layout_constraintStart_toEndOf="@id/app_title_text"

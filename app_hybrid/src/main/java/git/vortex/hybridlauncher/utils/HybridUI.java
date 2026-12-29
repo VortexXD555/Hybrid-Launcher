@@ -214,7 +214,8 @@ public final class HybridUI {
         }
 
         public void setSkin(Bitmap b) {
-            skin = (b != null && b.getWidth() >= 64 && b.getHeight() >= 32) ? b : null;
+            // Fall back to the built-in model so faces are never skipped for a missing skin.
+            skin = (b != null && b.getWidth() >= 64 && b.getHeight() >= 32) ? b : defaultSkin();
             slim = SkinPreviewHelper.isSlimSkin(skin);
             invalidate();
         }
@@ -275,7 +276,6 @@ public final class HybridUI {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            Bitmap skin = this.skin != null ? this.skin : defaultSkin();
             int vw = getWidth(), vh = getHeight();
             if (vw == 0 || vh == 0) return;
             // Live preview: slowly turn the model while the user is not dragging it.
