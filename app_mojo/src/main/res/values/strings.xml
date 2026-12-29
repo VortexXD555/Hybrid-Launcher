@@ -338,6 +338,14 @@
     <string name="pref_screen_discord_description">Join the Hybrid Launcher community</string>
     <string name="pref_screen_diagnostics_title">Diagnostics</string>
     <string name="pref_screen_diagnostics_description">Logs and troubleshooting tools</string>
+        <string name="record_screen_permission_prompt">Record the screen to a video file in the recordings folder? Android will ask for screen capture permission next. Sound is included only if microphone permission is already granted.</string>
+    <string name="record_screen_title">Record screen</string>
+    <string name="record_screen_stop">Stop recording</string>
+    <string name="record_screen_start">Record screen</string>
+    <string name="record_screen_recording">Recording to %1$s</string>
+    <string name="record_screen_saved">Recording saved: %1$s</string>
+    <string name="record_screen_permission_denied">Screen recording cancelled</string>
+    <string name="record_screen_started_toast">Recording started</string>
     <string name="cursor_style_title">Cursor style</string>
     <string name="cursor_style_summary">Cursor drawn in game when the game has no cursor of its own</string>
     <string name="cursor_opacity_title">Cursor opacity</string>

@@ -9,11 +9,14 @@ import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_USE_ALTERNATE_SUR
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_VIRTUAL_MOUSE_START;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.media.projection.MediaProjectionManager;
 import android.content.ServiceConnection;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -35,6 +38,8 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
@@ -80,6 +85,7 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.Objects;
+import java.util.ArrayList;
 
 import git.artdeell.mojo.R;
 
@@ -92,6 +98,16 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private static WeakReference<GameCursorView> weakCursor;
     private LoggerView loggerView;
     private DrawerLayout drawerLayout;
+    private final ActivityResultLauncher<Intent> mScreenCaptureLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    startScreenRecording(result.getResultCode(), result.getData());
+                } else {
+                    Toast.makeText(this, R.string.record_screen_permission_denied, Toast.LENGTH_SHORT).show();
+                }
+            });
+
     private ListView navDrawer;
     private View mDrawerPullButton;
     private GyroControl mGyroControl = null;
@@ -258,6 +274,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 2: dialogSendCustomKey(); break;
                      case 3: openQuickSettings(); break;
                      case 4: openCustomControls(); break;
+                     case 5: toggleScreenRecording(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -283,6 +300,59 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable e) {
             Tools.showError(this, e, true);
         }
+    }
+
+    private void toggleScreenRecording() {
+        if (ScreenRecordService.isRecording) {
+            stopService(ScreenRecordService.createStopIntent(this));
+            refreshRecordMenuLabel();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.record_screen_title)
+                .setMessage(R.string.record_screen_permission_prompt)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> launchScreenCapture())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void launchScreenCapture() {
+        MediaProjectionManager projectionManager =
+                (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+        if (projectionManager == null) {
+            Toast.makeText(this, R.string.record_screen_permission_denied, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        mScreenCaptureLauncher.launch(projectionManager.createScreenCaptureIntent());
+    }
+
+    private void startScreenRecording(int resultCode, Intent resultData) {
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int width = metrics.widthPixels & ~1;
+        int height = metrics.heightPixels & ~1;
+        boolean withAudio = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED;
+        Intent serviceIntent = ScreenRecordService.createStartIntent(
+                this, resultCode, resultData, width, height, metrics.densityDpi, withAudio);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+        refreshRecordMenuLabel();
+        Toast.makeText(this, R.string.record_screen_started_toast, Toast.LENGTH_SHORT).show();
+    }
+
+    private void refreshRecordMenuLabel() {
+        if (navDrawer == null) return;
+        ArrayList<String> items = new ArrayList<>();
+        for (String item : getResources().getStringArray(R.array.menu_ingame)) items.add(item);
+        if (items.size() > 5) {
+            items.set(5, getString(ScreenRecordService.isRecording
+                    ? R.string.record_screen_stop : R.string.record_screen_start));
+        }
+        gameActionArrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, items);
+        navDrawer.setAdapter(gameActionArrayAdapter);
     }
 
     private void loadControls() {
@@ -362,6 +432,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
+        if (ScreenRecordService.isRecording) {
+            stopService(ScreenRecordService.createStopIntent(this));
+        }
         super.onDestroy();
         ContextExecutor.clearActivity();
     }
