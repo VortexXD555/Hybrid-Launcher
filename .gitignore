@@ -10,3 +10,6 @@ app_hybrid/.cxx/
 .vs/
 /curseforge_key.txt
 /app_hybrid/libs/ltw-release.aar
+
+# probe artifacts
+/out/
