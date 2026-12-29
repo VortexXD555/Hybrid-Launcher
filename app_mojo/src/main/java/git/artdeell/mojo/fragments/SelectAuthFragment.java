@@ -24,6 +24,8 @@ public class SelectAuthFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        android.graphics.drawable.Drawable frostedBg = git.artdeell.mojo.utils.WallpaperHelper.getFrostedBackground(requireContext());
+        if (frostedBg != null) view.setBackground(frostedBg);
         Button mMicrosoftButton = view.findViewById(R.id.button_microsoft_authentication);
         Button mLocalButton = view.findViewById(R.id.button_local_authentication);
         Button mElyByButton = view.findViewById(R.id.button_elyby_authentication);

@@ -18,11 +18,6 @@ public class LauncherPreferenceDiscordFragment extends LauncherPreferenceFragmen
             DiscordPresence.refresh(getContext());
             return true;
         });
-        Preference appIdPreference = requirePreference("discordPresenceAppId");
-        appIdPreference.setOnPreferenceChangeListener((preference, newValue) -> {
-            DiscordPresence.refresh(getContext());
-            return true;
-        });
         Preference discordPreference = requirePreference("discordLink");
         discordPreference.setOnPreferenceClickListener(preference -> {
             Tools.openURL(getLauncherActivity(), getString(R.string.social_media_invite));

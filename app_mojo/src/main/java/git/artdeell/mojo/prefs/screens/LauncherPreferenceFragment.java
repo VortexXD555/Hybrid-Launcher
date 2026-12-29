@@ -25,7 +25,12 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        view.setBackgroundColor(getResources().getColor(R.color.background_app));
+        android.graphics.drawable.Drawable frosted = git.artdeell.mojo.utils.WallpaperHelper.getFrostedBackground(getContext());
+        if (frosted != null) {
+            view.setBackground(frosted);
+        } else {
+            view.setBackgroundColor(getResources().getColor(R.color.background_app));
+        }
         super.onViewCreated(view, savedInstanceState);
     }
 

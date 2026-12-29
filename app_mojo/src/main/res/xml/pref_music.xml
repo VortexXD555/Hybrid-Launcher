@@ -17,6 +17,10 @@
             android:summary="Music volume"
             android:title="Music volume"
             app2:showSeekBarValue="true" />
+        <Preference
+            android:key="musicPlayerOpen"
+            android:summary="@string/music_search_summary"
+            android:title="@string/music_search_title" />
     </PreferenceCategory>
 
 </PreferenceScreen>

@@ -332,6 +332,17 @@
     <string name="pref_screen_cursor_description">In-game cursor style and opacity</string>
     <string name="pref_screen_privacy_title">Privacy</string>
     <string name="pref_screen_privacy_description">Permissions and server blocklist</string>
+        <string name="music_search_title">Search and play songs</string>
+    <string name="music_search_summary">Search any song and listen to it right here, streaming inside the launcher</string>
+    <string name="music_search_hint">Search songs, artists…</string>
+    <string name="music_search_button">Search</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_stop">Stop</string>
+    <string name="music_nothing_playing">Nothing playing — search and tap a song</string>
+    <string name="music_no_results">No songs found for that search.</string>
+    <string name="music_search_failed">Search failed. Check your internet and try again.</string>
+    <string name="music_play_failed">Could not play this song. Try another one.</string>
     <string name="pref_screen_music_title">Music</string>
     <string name="pref_screen_music_description">Background music in the launcher</string>
     <string name="pref_screen_discord_title">Discord</string>
@@ -341,8 +352,6 @@
         <string name="record_screen_permission_prompt">Record the screen to a video file in the recordings folder? Android will ask for screen capture permission next. Sound is included only if microphone permission is already granted.</string>
         <string name="discord_presence_title">Show what I\'m playing on Discord</string>
     <string name="discord_presence_summary">Shows \"Playing Hybrid Launcher\" (in launcher, or the instance and version while in game, with a timer) on your Discord profile. Needs the Discord app installed and signed in on this phone — no Discord login inside Hybrid Launcher.</string>
-    <string name="discord_app_id_title">Discord Application ID</string>
-    <string name="discord_app_id_summary">Create a free app at discord.com/developers/applications (name it Hybrid Launcher), open it and paste its Application ID here. Shown next to your name; your account token is never used.</string>
     <string name="record_screen_title">Record screen</string>
     <string name="record_screen_stop">Stop recording</string>
     <string name="record_screen_start">Record screen</string>

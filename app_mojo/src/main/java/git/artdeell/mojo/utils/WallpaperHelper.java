@@ -34,6 +34,18 @@ public class WallpaperHelper {
         }
     }
 
+    /** Blurred wallpaper + dark scrim as a ready-to-use view background. */
+    public static android.graphics.drawable.Drawable getFrostedBackground(Context context) {
+        Bitmap blurred = getBlurredWallpaper(context);
+        if (blurred == null) return null;
+        android.graphics.drawable.BitmapDrawable bitmapDrawable =
+                new android.graphics.drawable.BitmapDrawable(context.getResources(), blurred);
+        android.graphics.drawable.ShapeDrawable scrim = new android.graphics.drawable.ShapeDrawable();
+        scrim.getPaint().setColor(0xB30B0D14);
+        return new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{bitmapDrawable, scrim});
+    }
+
     public static void applyTo(ImageView imageView) {
         if (imageView == null) return;
         Bitmap blurred = getBlurredWallpaper(imageView.getContext());

@@ -23,6 +23,8 @@ public class ProfileTypeSelectFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        android.graphics.drawable.Drawable frostedBg = git.artdeell.mojo.utils.WallpaperHelper.getFrostedBackground(requireContext());
+        if (frostedBg != null) view.setBackground(frostedBg);
         view.findViewById(R.id.vanilla_profile).setOnClickListener(v -> {
             try {
                 Instance instance = Instances.createDefaultInstance();
