@@ -339,7 +339,7 @@
     <string name="pref_screen_diagnostics_title">Diagnostics</string>
     <string name="pref_screen_diagnostics_description">Logs and troubleshooting tools</string>
         <string name="record_screen_permission_prompt">Record the screen to a video file in the recordings folder? Android will ask for screen capture permission next. Sound is included only if microphone permission is already granted.</string>
-        <string name="discord_presence_title">Show what I'm playing on Discord</string>
+        <string name="discord_presence_title">Show what I\'m playing on Discord</string>
     <string name="discord_presence_summary">Shows \"Playing Hybrid Launcher\" (in launcher, or the instance and version while in game, with a timer) on your Discord profile. Needs the Discord app installed and signed in on this phone — no Discord login inside Hybrid Launcher.</string>
     <string name="discord_app_id_title">Discord Application ID</string>
     <string name="discord_app_id_summary">Create a free app at discord.com/developers/applications (name it Hybrid Launcher), open it and paste its Application ID here. Shown next to your name; your account token is never used.</string>
