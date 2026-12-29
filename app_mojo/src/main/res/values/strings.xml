@@ -314,6 +314,8 @@
     <string name="fabric_dl_progress">Downloading %s loader metadata</string>
     <string name="fabric_dl_loader_version">%s loader version</string>
     <string name="fabric_dl_game_version">Game version</string>
+    <string name="fabric_dl_search_game_version">Search game version…</string>
+    <string name="fabric_dl_instance_name_hint">Instance name (optional)</string>
     <string name="fabric_dl_install">Install</string>
     <string name="fabric_dl_cant_read_meta">Failed to read %s loader metadata. Please try again later.</string>
     <string name="fabric_dl_cant_read_meta2">Failed to read Fabric loader metadata. Please try again later.</string>

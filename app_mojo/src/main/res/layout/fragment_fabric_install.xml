@@ -32,8 +32,25 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/fabric_dl_game_version"
-        app:layout_constraintBottom_toTopOf="@+id/fabric_installer_game_ver_spinner"
+        app:layout_constraintBottom_toTopOf="@id/fabric_installer_game_ver_search"
         app:layout_constraintStart_toStartOf="@+id/fabric_installer_game_ver_spinner" />
+
+    <EditText
+        android:id="@+id/fabric_installer_game_ver_search"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/background_line"
+        android:hint="@string/fabric_dl_search_game_version"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp"
+        app:layout_constraintBottom_toTopOf="@id/fabric_installer_game_ver_spinner"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/fabric_installer_label_game_ver" />
 
     <Spinner
         android:id="@+id/fabric_installer_game_ver_spinner"
@@ -48,7 +65,7 @@
         app:layout_constraintEnd_toEndOf="parent"
 
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/view" />
+        app:layout_constraintTop_toBottomOf="@id/fabric_installer_game_ver_search" />
 
     <ImageView
         android:layout_width="wrap_content"
@@ -112,6 +129,23 @@
         android:checked="true"
         app:layout_constraintStart_toStartOf="@+id/fabric_installer_loader_ver_spinner"
         app:layout_constraintTop_toBottomOf="@+id/fabric_installer_loader_ver_spinner" />
+
+    <EditText
+        android:id="@+id/fabric_installer_instance_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/padding_extra_large"
+        android:background="@drawable/background_line"
+        android:hint="@string/fabric_dl_instance_name_hint"
+        android:imeOptions="actionDone"
+        android:inputType="text"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/fabric_installer_only_stable_checkbox" />
 
     <LinearLayout
         android:id="@+id/fabric_installer_retry_layout"

@@ -4,10 +4,13 @@ import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.CompoundButton;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
@@ -50,6 +53,9 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     private Button mStartButton;
     private View mRetryView;
     private CheckBox mOnlyStableCheckbox;
+    private EditText mGameVersionSearch;
+    private EditText mInstanceName;
+    private String mCustomInstanceName;
     protected FabriclikeInstallFragment(FabriclikeUtils mFabriclikeUtils, String mFragmentTag) {
         super(R.layout.fragment_fabric_install);
         this.mFabriclikeUtils = mFabriclikeUtils;
@@ -74,6 +80,13 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         mRetryView = view.findViewById(R.id.fabric_installer_retry_layout);
         mOnlyStableCheckbox = view.findViewById(R.id.fabric_installer_only_stable_checkbox);
         mOnlyStableCheckbox.setOnCheckedChangeListener(this);
+        mGameVersionSearch = view.findViewById(R.id.fabric_installer_game_ver_search);
+        mInstanceName = view.findViewById(R.id.fabric_installer_instance_name);
+        mGameVersionSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { updateGameSpinner(); }
+            @Override public void afterTextChanged(Editable s) { }
+        });
         view.findViewById(R.id.fabric_installer_retry_button).setOnClickListener(this::onClickRetry);
         ((TextView)view.findViewById(R.id.fabric_installer_label_loader_ver)).setText(getString(R.string.fabric_dl_loader_version, mFabriclikeUtils.getName()));
         ModloaderListenerProxy proxy = getListenerProxy();
@@ -101,6 +114,8 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         proxy.attachListener(this);
         setListenerProxy(proxy);
         mStartButton.setEnabled(false);
+        String typedName = mInstanceName != null ? mInstanceName.getText().toString().trim() : "";
+        mCustomInstanceName = typedName.isEmpty() ? null : typedName;
         MojoApplication.sExecutorService.execute(this::performInstallation);
     }
 
@@ -112,7 +127,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
                 return;
             }
             Instances.createInstance((i)->{
-                i.name = mFabriclikeUtils.getName();
+                i.name = mCustomInstanceName != null ? mCustomInstanceName : mFabriclikeUtils.getName();
                 i.icon = mFabriclikeUtils.getIconName();
                 i.versionId = versionId;
             }, versionId);
@@ -191,9 +206,15 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     }
 
     private ArrayAdapter<FabricVersion> createAdapter(FabricVersion[] fabricVersions, boolean onlyStable) {
+        return createAdapter(fabricVersions, onlyStable, "");
+    }
+
+    private ArrayAdapter<FabricVersion> createAdapter(FabricVersion[] fabricVersions, boolean onlyStable, String query) {
+        String q = query == null ? "" : query.trim().toLowerCase();
         ArrayList<FabricVersion> filteredVersions = new ArrayList<>(fabricVersions.length);
         for(FabricVersion fabricVersion : fabricVersions) {
-            if(!onlyStable || fabricVersion.stable) filteredVersions.add(fabricVersion);
+            boolean matchesQuery = q.isEmpty() || fabricVersion.version.toLowerCase().contains(q);
+            if(matchesQuery && (!onlyStable || fabricVersion.stable)) filteredVersions.add(fabricVersion);
         }
         filteredVersions.trimToSize();
         return new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, filteredVersions);
@@ -304,7 +325,8 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
     private void updateGameSpinner() {
         if(mGameVersionArray == null || isDetached()) return;
-        mGameVersionSpinner.setAdapter(createAdapter(mGameVersionArray, mOnlyStableCheckbox.isChecked()));
+        String query = mGameVersionSearch != null ? mGameVersionSearch.getText().toString() : "";
+        mGameVersionSpinner.setAdapter(createAdapter(mGameVersionArray, mOnlyStableCheckbox.isChecked(), query));
     }
 
     private ModloaderListenerProxy getListenerProxy() {
