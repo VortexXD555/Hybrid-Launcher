@@ -305,7 +305,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
 
             if(position == 0) {
                 // "Add account" button
-                Drawable plusDrawable = ResourcesCompat.getDrawable(resources, R.drawable.ic_add, theme);
+                Drawable plusDrawable = ResourcesCompat.getDrawable(resources, R.drawable.ic_lucide_plus, theme);
                 textview.setCompoundDrawables(plusDrawable, null, null, null);
                 textview.setText(R.string.main_add_account);
                 deleteButton.setVisibility(View.GONE);

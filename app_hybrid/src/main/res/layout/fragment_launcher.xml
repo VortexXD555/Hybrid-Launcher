@@ -131,7 +131,7 @@
 						android:layout_width="52dp"
 						android:layout_height="52dp"
 						android:background="?android:attr/selectableItemBackground"
-						android:src="@drawable/ic_px_edit" />
+						android:src="@drawable/ic_akar_pencil" />
 				</LinearLayout>
 
 				<com.kdt.mcgui.MineButton
@@ -168,7 +168,7 @@
 						android:layout_width="30dp"
 						android:layout_height="30dp"
 						android:contentDescription="@null"
-						android:src="@drawable/ic_px_book" />
+						android:src="@drawable/ic_akar_book_open" />
 
 					<TextView
 						style="@style/HomeMenuTileLabel"
@@ -184,7 +184,7 @@
 						android:layout_width="30dp"
 						android:layout_height="30dp"
 						android:contentDescription="@null"
-						android:src="@drawable/ic_social_media" />
+						android:src="@drawable/ic_lucide_message_circle" />
 
 					<TextView
 						style="@style/HomeMenuTileLabel"
@@ -208,7 +208,7 @@
 						android:layout_width="30dp"
 						android:layout_height="30dp"
 						android:contentDescription="@null"
-						android:src="@drawable/ic_px_gamepad" />
+						android:src="@drawable/ic_lucide_gamepad_2" />
 
 					<TextView
 						style="@style/HomeMenuTileLabel"
@@ -224,7 +224,7 @@
 						android:layout_width="30dp"
 						android:layout_height="30dp"
 						android:contentDescription="@null"
-						android:src="@drawable/ic_px_java_run" />
+						android:src="@drawable/ic_lucide_coffee" />
 
 					<TextView
 						style="@style/HomeMenuTileLabel"
@@ -307,7 +307,7 @@
 			<ImageView
 				style="@style/HomeNavIcon"
 				android:contentDescription="@null"
-				android:src="@drawable/ic_px_wardrobe" />
+				android:src="@drawable/ic_lucide_shirt" />
 
 			<TextView
 				style="@style/HomeNavLabel"
@@ -321,7 +321,7 @@
 			<ImageView
 				style="@style/HomeNavIcon"
 				android:contentDescription="@null"
-				android:src="@drawable/ic_px_sharelog" />
+				android:src="@drawable/ic_lucide_share_2" />
 
 			<TextView
 				style="@style/HomeNavLabel"
@@ -335,7 +335,7 @@
 			<ImageView
 				style="@style/HomeNavIcon"
 				android:contentDescription="@null"
-				android:src="@drawable/ic_px_folder" />
+				android:src="@drawable/ic_akar_folder" />
 
 			<TextView
 				style="@style/HomeNavLabel"

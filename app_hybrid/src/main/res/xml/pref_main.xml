@@ -26,7 +26,7 @@
             android:title="@string/preference_control_title"
             android:summary="@string/preference_control_description"
             android:fragment="git.vortex.hybridlauncher.prefs.screens.LauncherPreferenceControlFragment"
-            android:icon="@drawable/ic_px_gamepad"
+            android:icon="@drawable/ic_lucide_gamepad_2"
             />
 
         <Preference

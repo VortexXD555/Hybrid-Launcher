@@ -8,7 +8,7 @@
     <Preference
         android:title="@string/preference_edit_controls_title"
         android:summary="@string/preference_edit_controls_summary"
-        app2:icon="@drawable/ic_px_gamepad">
+        app2:icon="@drawable/ic_lucide_gamepad_2">
         <intent android:targetPackage="@string/application_package" android:targetClass="git.vortex.hybridlauncher.CustomControlsActivity" android:action=".CustomControlsActivity"/>
     </Preference>
 

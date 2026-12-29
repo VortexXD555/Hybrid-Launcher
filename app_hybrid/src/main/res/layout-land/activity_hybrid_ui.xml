@@ -27,18 +27,35 @@
         android:dropDownWidth="wrap_content"
         android:dropDownVerticalOffset="@dimen/_42sdp"
         android:paddingEnd="8dp"
+        android:visibility="gone"
 
         app:layout_constraintEnd_toStartOf="@id/download_button"
         app:layout_constraintStart_toEndOf="@id/app_title_text"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="RtlSymmetry"/>
 
+    <!-- Account manager: runs the same "Add account" action as the hidden spinner above -->
+    <ImageButton
+        android:id="@+id/account_manager_button"
+        android:layout_width="@dimen/_52sdp"
+        android:layout_height="@dimen/_42sdp"
+        android:background="?attr/selectableItemBackground"
+        android:src="@drawable/ic_lucide_user_round"
+        android:scaleType="fitCenter"
+        android:padding="@dimen/_8sdp"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Add account"
+
+        app:layout_constraintEnd_toStartOf="@id/download_button"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <ImageButton
         android:id="@+id/download_button"
         android:layout_width="@dimen/_52sdp"
         android:layout_height="@dimen/_42sdp"
         android:background="?attr/selectableItemBackground"
-        android:src="@drawable/ic_px_file_dl"
+        android:src="@drawable/ic_akar_download"
         android:scaleType="fitCenter"
         android:padding="@dimen/_8sdp"
         android:contentDescription="Modrinth Downloads"
@@ -64,7 +81,7 @@
         android:layout_width="@dimen/_52sdp"
         android:layout_height="@dimen/_42sdp"
         android:background="?attr/selectableItemBackground"
-        android:src="@drawable/ic_px_sliders"
+        android:src="@drawable/ic_lucide_settings"
         android:scaleType="fitCenter"
 
         app:layout_constraintEnd_toEndOf="parent"
