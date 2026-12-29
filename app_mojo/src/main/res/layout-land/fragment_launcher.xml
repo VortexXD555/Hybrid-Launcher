@@ -51,15 +51,16 @@
             android:paddingStart="6dp"
             android:paddingEnd="6dp" />
 
-        <TextView
-            android:id="@+id/skin_model_label"
+        <!-- Live 3D player model (replaces the old text label); drag to rotate, tap opens Wardrobe -->
+        <view
+            class="git.artdeell.mojo.utils.HybridUI$SkinView3D"
+            android:id="@+id/skin_model_3d"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center"
-            android:textColor="@color/home_text_dim"
-            android:textSize="12sp"
-            tools:text="Classic model" />
+            android:layout_height="64dp"
+            android:layout_marginTop="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="3D player model" />
 
         <Button
             android:id="@+id/change_skin_button"
@@ -394,7 +395,7 @@
                     android:layout_width="30dp"
                     android:layout_height="30dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_mojo_full"
+                    android:src="@drawable/ic_px_wardrobe"
                     android:tint="@color/home_text" />
 
                 <TextView

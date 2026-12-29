@@ -142,24 +142,28 @@ public class MainMenuFragment extends Fragment {
             return true;
         });
 
+        View model3dView = view.findViewById(R.id.skin_model_3d);
+        if (model3dView != null) {
+            model3dView.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        }
+
         updateSkinPanelLabels();
     }
 
     private void updateSkinPanelLabels() {
         View root = getView();
         if (root == null) return;
-        TextView modelLabel = root.findViewById(R.id.skin_model_label);
-        if (modelLabel != null) {
-            boolean slim = false;
+        git.artdeell.mojo.utils.HybridUI.SkinView3D model3d = root.findViewById(R.id.skin_model_3d);
+        if (model3d != null) {
+            Bitmap skinBitmap = null;
             try {
                 File skinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
                 if (skinFile.exists()) {
-                    Bitmap bitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
-                    slim = bitmap != null && git.artdeell.mojo.utils.SkinPreviewHelper.isSlimSkin(bitmap);
+                    skinBitmap = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
                 }
             } catch (Exception ignored) {
             }
-            modelLabel.setText(slim ? "Slim model" : "Classic model");
+            model3d.setSkin(skinBitmap);
         }
     }
 
