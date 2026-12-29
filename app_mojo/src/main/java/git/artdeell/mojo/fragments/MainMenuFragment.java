@@ -147,6 +147,28 @@ public class MainMenuFragment extends Fragment {
             model3dView.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
         }
 
+        // Premium nav rail: Home (current), Instances, Mods, Skins, Tools, Settings
+        View navInstances = view.findViewById(R.id.nav_instances);
+        if (navInstances != null) {
+            navInstances.setOnClickListener(v -> Tools.swapFragment(requireActivity(), InstanceEditorFragment.class, InstanceEditorFragment.TAG, null));
+        }
+        View navMods = view.findViewById(R.id.nav_mods);
+        if (navMods != null) {
+            navMods.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null));
+        }
+        View navSkins = view.findViewById(R.id.nav_skins);
+        if (navSkins != null) {
+            navSkins.setOnClickListener(v -> Tools.swapFragment(requireActivity(), SkinManagerFragment.class, SkinManagerFragment.TAG, null));
+        }
+        View navTools = view.findViewById(R.id.nav_tools);
+        if (navTools != null) {
+            navTools.setOnClickListener(v -> Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null));
+        }
+        View navSettings = view.findViewById(R.id.nav_settings);
+        if (navSettings != null) {
+            navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.class, git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment.TAG, null));
+        }
+
         updateSkinPanelLabels();
     }
 

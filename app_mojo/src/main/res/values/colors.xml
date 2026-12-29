@@ -32,14 +32,14 @@
     <color name="midnight_accent">#5B8DEF</color>
 
     <!-- Home screen redesign palette: dark navy + violet/teal -->
-    <color name="home_bg">#070B16</color>
-    <color name="home_surface">#0D1526</color>
-    <color name="home_card">#131E33</color>
-    <color name="home_card_stroke">#26324D</color>
-    <color name="home_text">#EEF2FB</color>
-    <color name="home_text_dim">#93A4C4</color>
+    <color name="home_bg">#0B0D14</color>
+    <color name="home_surface">#10131E</color>
+    <color name="home_card">#151926</color>
+    <color name="home_card_stroke">#252B3D</color>
+    <color name="home_text">#F4F6FB</color>
+    <color name="home_text_dim">#8B93A7</color>
     <color name="home_violet">#7C5CFF</color>
-    <color name="home_teal">#2DD4BF</color>
+    <color name="home_teal">#22D3C5</color>
 
     <!-- Ember theme -->
     <color name="ember_background">#160B08</color>
