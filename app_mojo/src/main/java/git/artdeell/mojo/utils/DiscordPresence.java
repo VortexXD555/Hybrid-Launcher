@@ -230,7 +230,15 @@ public final class DiscordPresence {
 
     private static boolean isEnabled() {
         SharedPreferences p = prefs();
-        return p != null && p.getBoolean("discordPresenceEnabled", false);
+        if (p == null) return true;
+        // Auto-on migration: existing installs may have the old stored
+        // "false" from before the default was flipped. Turn presence on
+        // once, automatically; after that the settings toggle is honored.
+        if (!p.getBoolean("discordPresenceAutoOnV2", false)) {
+            p.edit().putBoolean("discordPresenceAutoOnV2", true)
+                    .putBoolean("discordPresenceEnabled", true).apply();
+        }
+        return p.getBoolean("discordPresenceEnabled", true);
     }
 
     private static long readAppId() {

@@ -122,7 +122,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     private GameMenuAdapter gameActionArrayAdapter;
     private AdapterView.OnItemClickListener gameActionClickListener;
-    public ArrayAdapter<String> ingameControlsEditorArrayAdapter;
+    public GameMenuAdapter ingameControlsEditorArrayAdapter;
     public AdapterView.OnItemClickListener ingameControlsEditorListener;
     private GameService.LocalBinder mServiceBinder;
 
@@ -211,8 +211,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             return insets;
         });
 
-        ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
+        ingameControlsEditorArrayAdapter = new GameMenuAdapter(
+                java.util.Arrays.asList(getResources().getStringArray(R.array.menu_customcontrol)),
+                new int[]{R.drawable.ic_line_plus, R.drawable.ic_line_layers,
+                        R.drawable.ic_line_gamepad, R.drawable.ic_line_import,
+                        R.drawable.ic_line_filetext, R.drawable.ic_line_sliders,
+                        R.drawable.ic_line_home});
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
                 case 0: mControlLayout.addControlButton(new ControlData("New")); break;
@@ -267,15 +271,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             gameActionArrayAdapter = new GameMenuAdapter(
-                    java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
+                    java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)), mainMenuIcons());
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
                      case 1: openLogOutput(); break;
-                     case 2: dialogSendCustomKey(); break;
-                     case 3: openQuickSettings(); break;
-                     case 4: openCustomControls(); break;
-                     case 5: toggleScreenRecording(); break;
+                     case 2: openQuickSettings(); break;
+                     case 3: openCustomControls(); break;
+                     case 4: toggleScreenRecording(); break;
+                     case 5: toggleMusicPlayback(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -353,17 +357,34 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         Toast.makeText(this, R.string.record_screen_started_toast, Toast.LENGTH_SHORT).show();
     }
 
+    private int[] mainMenuIcons() {
+        return new int[]{
+                R.drawable.ic_line_power, R.drawable.ic_line_filetext,
+                R.drawable.ic_line_sliders, R.drawable.ic_line_gamepad,
+                R.drawable.ic_line_record, R.drawable.ic_line_music
+        };
+    }
+
+    /** Sends a play/pause command to the launcher process music player. */
+    private void toggleMusicPlayback() {
+        try {
+            Intent musicIntent = new Intent(git.artdeell.mojo.utils.MusicPlaybackManager.ACTION_CONTROL);
+            musicIntent.setPackage(getPackageName());
+            musicIntent.putExtra(git.artdeell.mojo.utils.MusicPlaybackManager.EXTRA_COMMAND,
+                    git.artdeell.mojo.utils.MusicPlaybackManager.CMD_TOGGLE);
+            sendBroadcast(musicIntent);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Game drawer rows: clean glass rows with a line icon + label. */
     private class GameMenuAdapter extends android.widget.BaseAdapter {
         private final java.util.List<String> mItems;
-        private final int[] mIcons = {
-                R.drawable.ic_line_power, R.drawable.ic_line_filetext,
-                R.drawable.ic_line_keyboard, R.drawable.ic_line_sliders,
-                R.drawable.ic_line_gamepad, R.drawable.ic_line_record
-        };
+        private final int[] mIcons;
 
-        GameMenuAdapter(java.util.List<String> items) {
+        GameMenuAdapter(java.util.List<String> items, int[] icons) {
             mItems = items;
+            mIcons = icons;
         }
 
         @Override
@@ -404,11 +425,11 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if (navDrawer == null) return;
         ArrayList<String> items = new ArrayList<>();
         for (String item : getResources().getStringArray(R.array.menu_ingame)) items.add(item);
-        if (items.size() > 5) {
-            items.set(5, getString(ScreenRecordService.isRecording
+        if (items.size() > 4) {
+            items.set(4, getString(ScreenRecordService.isRecording
                     ? R.string.record_screen_stop : R.string.record_screen_start));
         }
-        gameActionArrayAdapter = new GameMenuAdapter(items);
+        gameActionArrayAdapter = new GameMenuAdapter(items, mainMenuIcons());
         navDrawer.setAdapter(gameActionArrayAdapter);
     }
 
@@ -692,6 +713,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void onClickedMenu() {
+        // Refresh the record start/stop label each time the drawer opens:
+        // right after toggling, the recording service state may not have
+        // settled yet, which previously left the label stale.
+        if (!isInEditor) {
+            refreshRecordMenuLabel();
+        }
         drawerLayout.openDrawer(navDrawer);
         navDrawer.requestLayout();
     }

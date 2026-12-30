@@ -93,6 +93,25 @@ public class LauncherActivity extends BaseActivity {
     private MediaPlayer mMusicPlayer;
     private static LauncherActivity sInstance;
 
+    /** Receives play/pause commands from the in-game drawer (game process). */
+    private final android.content.BroadcastReceiver mMusicControlReceiver = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(android.content.Context context, android.content.Intent intent) {
+            if (intent == null) return;
+            String command = intent.getStringExtra(git.artdeell.mojo.utils.MusicPlaybackManager.EXTRA_COMMAND);
+            if (git.artdeell.mojo.utils.MusicPlaybackManager.CMD_TOGGLE.equals(command)) {
+                git.artdeell.mojo.utils.MusicPlaybackManager manager =
+                        git.artdeell.mojo.utils.MusicPlaybackManager.get();
+                if (manager.getCurrentSong() == null) {
+                    android.widget.Toast.makeText(context, R.string.music_no_song_loaded,
+                            android.widget.Toast.LENGTH_LONG).show();
+                } else {
+                    manager.toggle();
+                }
+            }
+        }
+    };
+
     private final View.OnClickListener mSettingButtonListener = v -> {
         FragmentManager manager = getSupportFragmentManager();
         if(manager.isStateSaved()) return;
@@ -164,6 +183,16 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         sInstance = this;
+        try {
+            android.content.IntentFilter musicFilter = new android.content.IntentFilter(
+                    git.artdeell.mojo.utils.MusicPlaybackManager.ACTION_CONTROL);
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(mMusicControlReceiver, musicFilter, android.content.Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(mMusicControlReceiver, musicFilter);
+            }
+        } catch (Throwable ignored) {
+        }
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mojo_ui);
         getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.home_bg));
@@ -250,6 +279,10 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         if (sInstance == this) sInstance = null;
+        try {
+            unregisterReceiver(mMusicControlReceiver);
+        } catch (Throwable ignored) {
+        }
         DiscordPresence.clearNow(this);
         super.onDestroy();
         releaseMusic();

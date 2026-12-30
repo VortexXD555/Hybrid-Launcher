@@ -17,6 +17,12 @@ import git.artdeell.mojo.R;
  */
 public final class MusicPlaybackManager {
 
+    /** Internal broadcast used by the in-game drawer (game process) to
+     *  control playback owned by the launcher process. */
+    public static final String ACTION_CONTROL = "git.artdeell.mojo.MUSIC_CONTROL";
+    public static final String EXTRA_COMMAND = "music_command";
+    public static final String CMD_TOGGLE = "toggle";
+
     public static class Song {
         public String title;
         public String artist;

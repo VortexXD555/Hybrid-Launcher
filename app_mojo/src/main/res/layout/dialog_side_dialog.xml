@@ -12,6 +12,7 @@
     android:background="@drawable/background_control_editor">
     <TextView
         android:id="@+id/side_dialog_title_textview"
+        android:textColor="@color/home_text"
         style="@style/TextAppearance.AppCompat.Large"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -46,6 +47,8 @@
         android:orientation="horizontal">
         <Button
             android:id="@+id/side_dialog_start_button"
+        android:textColor="@color/home_text_dim"
+        android:textStyle="bold"
             style="@style/Widget.AppCompat.Button.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -58,6 +61,8 @@
 
         <Button
             android:id="@+id/side_dialog_end_button"
+        android:textColor="@color/home_violet"
+        android:textStyle="bold"
             style="@style/Widget.AppCompat.Button.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

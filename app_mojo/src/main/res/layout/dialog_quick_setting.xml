@@ -25,6 +25,9 @@
 
     <com.kdt.CustomSeekbar
         android:id="@+id/editResolution_seekbar"
+        android:progressDrawable="@drawable/seekbar_track_hybrid"
+        android:thumb="@drawable/seekbar_thumb_hybrid"
+        android:thumbOffset="0dp"
         android:layout_width="0dp"
         android:layout_height="@dimen/_36sdp"
         android:min="@integer/resolution_seekbar_min"
@@ -50,6 +53,8 @@
     <!-- Gyroscope settings -->
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGyro"
+        app:trackTint="@color/hybrid_switch_track"
+        app:thumbTint="@color/hybrid_switch_thumb"
         android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
@@ -60,6 +65,8 @@
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGyroX"
+        app:trackTint="@color/hybrid_switch_track"
+        app:thumbTint="@color/hybrid_switch_thumb"
         android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
@@ -70,6 +77,8 @@
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGyroY"
+        app:trackTint="@color/hybrid_switch_track"
+        app:thumbTint="@color/hybrid_switch_thumb"
         android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
@@ -94,6 +103,9 @@
 
     <com.kdt.CustomSeekbar
         android:id="@+id/editGyro_seekbar"
+        android:progressDrawable="@drawable/seekbar_track_hybrid"
+        android:thumb="@drawable/seekbar_thumb_hybrid"
+        android:thumbOffset="0dp"
         android:layout_width="0dp"
         android:layout_height="@dimen/_36sdp"
 
@@ -135,6 +147,9 @@
 
     <com.kdt.CustomSeekbar
         android:id="@+id/editMouseSpeed_seekbar"
+        android:progressDrawable="@drawable/seekbar_track_hybrid"
+        android:thumb="@drawable/seekbar_thumb_hybrid"
+        android:thumbOffset="0dp"
         android:layout_width="0dp"
         android:layout_height="@dimen/_36sdp"
 
@@ -162,6 +177,8 @@
     <!-- Gesture toggle -->
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGesture"
+        app:trackTint="@color/hybrid_switch_track"
+        app:thumbTint="@color/hybrid_switch_thumb"
         android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
@@ -186,6 +203,9 @@
 
     <com.kdt.CustomSeekbar
         android:id="@+id/editGestureDelay_seekbar"
+        android:progressDrawable="@drawable/seekbar_track_hybrid"
+        android:thumb="@drawable/seekbar_thumb_hybrid"
+        android:thumbOffset="0dp"
         android:layout_width="0dp"
         android:layout_height="@dimen/_36sdp"
 
@@ -226,6 +246,9 @@
 
     <com.kdt.CustomSeekbar
         android:id="@+id/buttonTransparency_seekBar"
+        android:progressDrawable="@drawable/seekbar_track_hybrid"
+        android:thumb="@drawable/seekbar_thumb_hybrid"
+        android:thumbOffset="0dp"
         android:layout_width="0dp"
         android:layout_height="@dimen/_36sdp"
 
