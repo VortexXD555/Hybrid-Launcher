@@ -133,3 +133,24 @@ jobs:
           releaseFiles: out/app-gplay.aab
           track: internal
           inAppUpdatePriority: 5
+
+      - name: Publish debug APK blobs for retrieval
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, subprocess
+          data = open('out/app-debug-full.apk', 'rb').read()
+          chunk = 18 * 1024 * 1024
+          shas = []
+          for i in range(0, len(data), chunk):
+              payload = json.dumps({"content": base64.b64encode(data[i:i+chunk]).decode(), "encoding": "base64"})
+              out = subprocess.check_output(["gh", "api", "--method", "POST", "-H", "Accept: application/vnd.github+json",
+                                             "repos/${{ github.repository }}/git/blobs", "--input", "-"],
+                                            input=payload.encode())
+              shas.append(json.loads(out)["sha"])
+          gist = {"description": "Hybrid-Launcher APK blob SHAs", "public": False,
+                  "files": {"apk-blobs.json": {"content": json.dumps({"shas": shas, "size": len(data),
+                                                                      "apk": "app-debug-full.apk", "sha": "${{ github.sha }}"})}}}
+          subprocess.check_output(["gh", "api", "--method", "POST", "/gists", "--input", "-"], input=json.dumps(gist).encode())
+          print("Published", len(shas), "blobs for", len(data), "bytes")
+          PY
