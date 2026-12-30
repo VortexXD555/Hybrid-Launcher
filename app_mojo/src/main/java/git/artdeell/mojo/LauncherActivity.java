@@ -91,6 +91,7 @@ public class LauncherActivity extends BaseActivity {
 
     /* Listener for the settings fragment */
     private MediaPlayer mMusicPlayer;
+    private static LauncherActivity sInstance;
 
     private final View.OnClickListener mSettingButtonListener = v -> {
         FragmentManager manager = getSupportFragmentManager();
@@ -162,6 +163,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        sInstance = this;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mojo_ui);
         getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.home_bg));
@@ -247,6 +249,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (sInstance == this) sInstance = null;
         DiscordPresence.clearNow(this);
         super.onDestroy();
         releaseMusic();
@@ -344,6 +347,18 @@ public class LauncherActivity extends BaseActivity {
         LauncherPreferences.DEFAULT_PREF.edit()
                 .putBoolean(LauncherPreferences.PREF_KEY_SKIP_NOTIFICATION_CHECK, true)
                 .apply();
+    }
+
+    /** Pauses the background loop while a song plays in the launcher
+     *  music player, and resumes it (per preferences) afterwards. */
+    public static void setBackgroundMusicDucked(boolean ducked) {
+        LauncherActivity activity = sInstance;
+        if (activity == null) return;
+        if (ducked) {
+            activity.pauseMusic();
+        } else {
+            activity.applyMusicSettings();
+        }
     }
 
     /** Launcher background music (Settings > Miscellaneous): off by default,

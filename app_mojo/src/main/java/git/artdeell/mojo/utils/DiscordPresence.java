@@ -109,6 +109,14 @@ public final class DiscordPresence {
         update(context, details, state);
     }
 
+    /** Show the song currently playing in the launcher music player. */
+    public static void updateForSong(Context context, String title, String artist) {
+        String details = title != null && !title.trim().isEmpty() ? title.trim() : "Unknown song";
+        String state = artist != null && !artist.trim().isEmpty()
+                ? "Listening to " + artist.trim() : "Listening to music";
+        update(context, details, state);
+    }
+
     /** Set (or replace) the desired presence. No-op when the feature is off. */
     public static void update(Context context, String details, String state) {
         if (context == null) return;

@@ -1,9 +1,7 @@
 package git.artdeell.mojo.fragments;
 
-import android.media.MediaPlayer;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.media.AudioAttributes;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.KeyEvent;
@@ -41,6 +39,7 @@ import java.util.List;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.utils.MusicPlaybackManager;
 import git.artdeell.mojo.utils.WallpaperHelper;
 
 /**
@@ -76,11 +75,7 @@ public class MusicPlayerFragment extends Fragment {
     private final List<Song> mSongs = new ArrayList<>();
     private SongAdapter mAdapter;
     private ImageView mNowArt;
-    private MediaPlayer mPlayer;
-    private Song mCurrentSong;
-    private boolean mPrepared;
-    private final List<String> mPlayUrls = new ArrayList<>();
-    private int mUrlIndex;
+    private String mShownArtUrl;
 
     public MusicPlayerFragment() {
         super(R.layout.fragment_music_player);
@@ -121,7 +116,10 @@ public class MusicPlayerFragment extends Fragment {
 
         mPlayPauseButton.setOnClickListener(v -> togglePlayPause());
         mStopButton.setOnClickListener(v -> stopPlayback());
-        updatePlayPauseButton();
+        // Playback lives in MusicPlaybackManager: reflect its state here so
+        // returning to this screen shows the song if it is still playing.
+        MusicPlaybackManager.get().setListener(this::refreshNowPlayingUI);
+        refreshNowPlayingUI();
     }
 
     // ------------------------------------------------------------- search
@@ -290,117 +288,67 @@ public class MusicPlayerFragment extends Fragment {
 
     private void playSong(Song song) {
         if (song == null || song.url == null || song.url.isEmpty()) return;
-        mCurrentSong = song;
-        mPlayUrls.clear();
-        mPlayUrls.add(song.url);
-        mUrlIndex = 0;
-        mPrepared = false;
-        mNowTitle.setText(song.title);
-        loadArt(mNowArt, song.artBigUrl != null && !song.artBigUrl.isEmpty() ? song.artBigUrl : song.artUrl, 512);
-        startNextUrl();
-        mPlayPauseButton.setText(R.string.music_pause);
-    }
-
-    /** Tries the current URL; on error moves to the next fallback URL. */
-    private void startNextUrl() {
-        if (mUrlIndex >= mPlayUrls.size()) {
-            mPrepared = false;
-            Toast.makeText(requireContext(), R.string.music_play_failed, Toast.LENGTH_LONG).show();
-            updatePlayPauseButton();
-            return;
-        }
-        try {
-            if (mPlayer == null) {
-                mPlayer = new MediaPlayer();
-            } else {
-                mPlayer.reset();
-            }
-            mPlayer.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build());
-            mPlayer.setDataSource(mPlayUrls.get(mUrlIndex));
-            mPlayer.setOnPreparedListener(mp -> {
-                mPrepared = true;
-                mp.start();
-                updatePlayPauseButton();
-            });
-            mPlayer.setOnErrorListener((mp, what, extra) -> {
-                mUrlIndex++;
-                mPrepared = false;
-                try {
-                    mp.reset();
-                } catch (Exception ignored) {
-                }
-                startNextUrl();
-                return true;
-            });
-            mPlayer.setOnCompletionListener(mp -> {
-                mPrepared = false;
-                updatePlayPauseButton();
-            });
-            mPlayer.prepareAsync();
-        } catch (Exception e) {
-            mUrlIndex++;
-            startNextUrl();
-        }
+        MusicPlaybackManager.Song managerSong = new MusicPlaybackManager.Song();
+        managerSong.title = song.title;
+        managerSong.artist = song.artist;
+        managerSong.url = song.url;
+        managerSong.artUrl = song.artUrl;
+        managerSong.artBigUrl = song.artBigUrl;
+        MusicPlaybackManager.get().play(requireContext(), managerSong);
+        refreshNowPlayingUI();
     }
 
     private void togglePlayPause() {
-        if (mPlayer == null || mCurrentSong == null) return;
-        try {
-            if (mPlayer.isPlaying()) {
-                mPlayer.pause();
-            } else if (mPrepared) {
-                mPlayer.start();
-            }
-        } catch (Exception ignored) {
-        }
-        updatePlayPauseButton();
+        MusicPlaybackManager.get().toggle();
+        refreshNowPlayingUI();
     }
 
     private void stopPlayback() {
-        if (mPlayer != null) {
-            try {
-                mPlayer.stop();
-            } catch (Exception ignored) {
-            }
-            try {
-                mPlayer.reset();
-            } catch (Exception ignored) {
-            }
-        }
-        mPrepared = false;
-        mCurrentSong = null;
-        mNowTitle.setText(R.string.music_nothing_playing);
-        if (mNowArt != null) {
-            mNowArt.setTag(null);
-            mNowArt.setImageBitmap(null);
-        }
-        updatePlayPauseButton();
+        MusicPlaybackManager.get().stop();
+        refreshNowPlayingUI();
     }
 
     private void updatePlayPauseButton() {
-        boolean playing = false;
-        try {
-            playing = mPlayer != null && mPlayer.isPlaying();
-        } catch (Exception ignored) {
+        MusicPlaybackManager manager = MusicPlaybackManager.get();
+        MusicPlaybackManager.Song current = manager.getCurrentSong();
+        // While buffering (current set but not prepared) keep showing
+        // "Pause" so the button matches what the user just tapped.
+        boolean showPause = manager.isPlaying() || (current != null && !manager.isPrepared());
+        mPlayPauseButton.setText(showPause ? R.string.music_pause : R.string.music_play);
+        mPlayPauseButton.setEnabled(current != null);
+    }
+
+    /** Syncs the now-playing bar with the shared playback state. */
+    private void refreshNowPlayingUI() {
+        MusicPlaybackManager manager = MusicPlaybackManager.get();
+        MusicPlaybackManager.Song current = manager.getCurrentSong();
+        if (current != null) {
+            mNowTitle.setText(current.title);
+            String bigArt = current.artBigUrl != null && !current.artBigUrl.isEmpty()
+                    ? current.artBigUrl : current.artUrl;
+            boolean sameArt = bigArt == null ? mShownArtUrl == null : bigArt.equals(mShownArtUrl);
+            if (!sameArt) {
+                mShownArtUrl = bigArt;
+                loadArt(mNowArt, bigArt, 512);
+            }
+        } else {
+            mNowTitle.setText(R.string.music_nothing_playing);
+            if (mShownArtUrl != null) {
+                mShownArtUrl = null;
+                if (mNowArt != null) {
+                    mNowArt.setTag(null);
+                    mNowArt.setImageBitmap(null);
+                }
+            }
         }
-        mPlayPauseButton.setText(playing ? R.string.music_pause : R.string.music_play);
-        mPlayPauseButton.setEnabled(mCurrentSong != null);
+        updatePlayPauseButton();
     }
 
     @Override
     public void onDestroyView() {
-        if (mPlayer != null) {
-            try {
-                mPlayer.release();
-            } catch (Exception ignored) {
-            }
-            mPlayer = null;
-        }
-        mPrepared = false;
-        mCurrentSong = null;
+        // Do NOT release playback here: MusicPlaybackManager keeps the song
+        // playing while the user is elsewhere in the launcher.
+        MusicPlaybackManager.get().setListener(null);
         super.onDestroyView();
     }
 
