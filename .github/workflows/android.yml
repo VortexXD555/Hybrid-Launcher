@@ -75,8 +75,12 @@ jobs:
       - name: Build Debug .apk
         run: |
           # Build the launcher
-          gradle :app_mojo:assembleFullDebug
-          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/app-debug-full.apk
+          if gradle :app_mojo:assembleFullDebug > /tmp/build_full.log 2>&1; then
+            mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/app-debug-full.apk
+          else
+            grep -aE "error:|FAILURE:" /tmp/build_full.log | head -30 | while IFS= read -r l; do echo "::error::${l:0:240}"; done
+            exit 1
+          fi
 
       - name: Build Debug .apk (No runtime)
         run: |
