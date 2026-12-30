@@ -6,6 +6,7 @@ import android.util.Base64;
 import android.util.Log;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -105,8 +106,22 @@ public final class LocalSkinServer {
                 sendFile(out, new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png"), "image/png", headOnly);
             } else if (path.startsWith("/textures/cape.png")) {
                 sendFile(out, new File(Tools.DIR_GAME_HOME, "skins/custom_cape.png"), "image/png", headOnly);
-            } else if (path.contains("/sessionserver/session/minecraft/profile/")) {
-                sendProfileJson(out, headOnly);
+            } else if (path.contains("/sessionserver/session/minecraft/profile/")
+                    || path.contains("/session/minecraft/profile/")) {
+                // authlib-injector asks for the profile using the UUID the game
+                // has for the current session. For offline/local accounts that
+                // UUID may differ from the one we passed on the command line, so
+                // never 404 on an id mismatch: always return our signed skin
+                // profile with the requested id.
+                String requestedId = null;
+                int idx = path.lastIndexOf('/');
+                if (idx >= 0 && idx + 1 < path.length()) {
+                    String tail = path.substring(idx + 1);
+                    int q = tail.indexOf('?');
+                    if (q >= 0) tail = tail.substring(0, q);
+                    if (tail.matches("[0-9a-fA-F-]{32,36}")) requestedId = tail.replace("-", "");
+                }
+                sendProfileJson(out, headOnly, requestedId);
             } else {
                 sendResponse(out, "200 OK", "application/json", metadataJson().getBytes(StandardCharsets.UTF_8), headOnly, true);
             }
@@ -119,16 +134,17 @@ public final class LocalSkinServer {
         return "http://127.0.0.1:" + mPort;
     }
 
-    private void sendProfileJson(OutputStream out, boolean headOnly) throws IOException {
+    private void sendProfileJson(OutputStream out, boolean headOnly, String requestedId) throws IOException {
         File skinFile = new File(Tools.DIR_GAME_HOME, "skins/custom_skin.png");
         File capeFile = new File(Tools.DIR_GAME_HOME, "skins/custom_cape.png");
+        String profileId = requestedId != null ? requestedId : mUuid;
         long skinVersion = skinFile.exists() ? skinFile.lastModified() : System.currentTimeMillis();
         long capeVersion = capeFile.exists() ? capeFile.lastModified() : System.currentTimeMillis();
         boolean slim = isSlimSkin(skinFile);
         StringBuilder textures = new StringBuilder();
         textures.append("{\"timestamp\":").append(System.currentTimeMillis())
-                .append(",\"profileId\":\"").append(mUuid)
-                .append("\",\"profileName\":\"").append(mUsername)
+                .append(",\"profileId\":\"").append(profileId)
+                .append("\",\"profileName\":\"").append(jsonEscape(mUsername))
                 .append("\",\"textures\":{\"SKIN\":{\"url\":\"").append(baseUrl()).append("/textures/skin.png?v=").append(skinVersion).append('"');
         if (slim) {
             textures.append(",\"metadata\":{\"model\":\"slim\"}");
@@ -147,8 +163,8 @@ public final class LocalSkinServer {
         // server metadata so the injector can verify it. Same approach as HMCL.
         String signature = signValue(value);
         StringBuilder profile = new StringBuilder();
-        profile.append("{\"id\":\"").append(mUuid)
-                .append("\",\"name\":\"").append(mUsername)
+        profile.append("{\"id\":\"").append(profileId)
+                .append("\",\"name\":\"").append(jsonEscape(mUsername))
                 .append("\",\"properties\":[{\"name\":\"textures\",\"value\":\"").append(value).append('"');
         if (signature != null) {
             profile.append(",\"signature\":\"").append(signature).append('"');
@@ -203,7 +219,7 @@ public final class LocalSkinServer {
 
     private String metadataJson() {
         StringBuilder sb = new StringBuilder();
-        sb.append("{\"meta\":{\"serverName\":\"HybridLauncher\"},\"skinDomains\":[\"127.0.0.1\",\"localhost\"]");
+        sb.append("{\"meta\":{\"serverName\":\"HybridLauncher\"},\"skinDomains\":[\"127.0.0.1\",\"localhost\",\"0.0.0.0\"]");
         String pem = publicKeyPem();
         if (pem != null) {
             sb.append(",\"signaturePublickey\":\"").append(jsonEscape(pem)).append('"');
@@ -243,17 +259,44 @@ public final class LocalSkinServer {
             sendResponse(out, "404 Not Found", "text/plain", new byte[0], headOnly, false);
             return;
         }
-        byte[] data = new byte[(int) file.length()];
-        try (FileInputStream fis = new FileInputStream(file)) {
-            int offset = 0;
-            while (offset < data.length) {
-                int r = fis.read(data, offset, data.length - offset);
-                if (r < 0) break;
-                offset += r;
-            }
+        byte[] data = readPngBytes(file);
+        if (data == null) {
+            sendResponse(out, "404 Not Found", "text/plain", new byte[0], headOnly, false);
+            return;
         }
         Log.i("HybridSkinServer", "Serving " + file.getName() + " (" + data.length + " bytes)");
         sendResponse(out, "200 OK", contentType, data, headOnly, false);
+    }
+
+    /** Minecraft only accepts real PNG textures. If the user picked a JPEG/WebP
+     *  (or a renamed copy), decode it and re-encode as PNG so the in-world skin
+     *  is not silently rejected by the texture loader. */
+    private static byte[] readPngBytes(File file) {
+        if (file == null || !file.exists()) return null;
+        try {
+            byte[] raw = new byte[(int) file.length()];
+            try (FileInputStream fis = new FileInputStream(file)) {
+                int offset = 0;
+                while (offset < raw.length) {
+                    int r = fis.read(raw, offset, raw.length - offset);
+                    if (r < 0) break;
+                    offset += r;
+                }
+            }
+            if (raw.length >= 8 && (raw[0] & 0xFF) == 0x89 && raw[1] == 'P'
+                    && raw[2] == 'N' && raw[3] == 'G') {
+                return raw;
+            }
+            Bitmap bitmap = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            if (bitmap == null) return null;
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            boolean ok = bitmap.compress(Bitmap.CompressFormat.PNG, 100, bos);
+            bitmap.recycle();
+            return ok ? bos.toByteArray() : null;
+        } catch (Throwable e) {
+            Log.w("HybridSkinServer", "Failed to read skin texture " + file.getName(), e);
+            return null;
+        }
     }
 
     private void sendResponse(OutputStream out, String status, String contentType, byte[] body, boolean headOnly, boolean apiMetadata) throws IOException {

@@ -137,11 +137,24 @@ public class SkinManagerFragment extends Fragment {
     private void saveSelectedFile(@Nullable Uri uri, File targetFile, String label) {
         if (uri == null || getContext() == null) return;
         Context context = getContext();
-        try (InputStream in = context.getContentResolver().openInputStream(uri);
-             OutputStream out = new FileOutputStream(targetFile)) {
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
             if (in == null) return;
-            IOUtils.copy(in, out);
-            out.flush();
+            // Minecraft only loads PNG skin/cape textures; normalize whatever
+            // image format the picker returned into a real PNG.
+            android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(in);
+            if (bitmap == null) {
+                Toast.makeText(context, "Failed to save " + label.toLowerCase(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try (OutputStream out = new FileOutputStream(targetFile)) {
+                if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)) {
+                    Toast.makeText(context, "Failed to save " + label.toLowerCase(), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                out.flush();
+            } finally {
+                bitmap.recycle();
+            }
             Toast.makeText(context, label + " saved", Toast.LENGTH_SHORT).show();
             refreshPreview();
         } catch (IOException e) {

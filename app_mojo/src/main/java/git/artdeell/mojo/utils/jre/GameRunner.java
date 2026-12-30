@@ -527,16 +527,22 @@ public class GameRunner {
         }
 
         String userType = "mojang";
-        try {
-            Date creationDate = DateUtils.getOriginalReleaseDate(versionInfo);
-            // Minecraft 22w43a which adds chat reporting (and signing) was released on
-            // 26th October 2022. So, if the date is not before that (meaning it is equal or higher)
-            // change the userType to MSA to fix the missing signature
-            if(creationDate != null && !DateUtils.dateBefore(creationDate, 2022, 9, 26)) {
-                userType = "msa";
+        // Offline/local accounts have no Microsoft session or profile key.
+        // Force "msa" only for real Microsoft accounts, otherwise modern
+        // clients can try an online session lookup (and drop the local skin).
+        boolean localAccount = isLocalAccount(profile);
+        if (!localAccount) {
+            try {
+                Date creationDate = DateUtils.getOriginalReleaseDate(versionInfo);
+                // Minecraft 22w43a which adds chat reporting (and signing) was released on
+                // 26th October 2022. So, if the date is not before that (meaning it is equal or higher)
+                // change the userType to MSA to fix the missing signature
+                if(creationDate != null && !DateUtils.dateBefore(creationDate, 2022, 9, 26)) {
+                    userType = "msa";
+                }
+            }catch (ParseException e) {
+                Log.e("CheckForProfileKey", "Failed to determine profile creation date, using \"mojang\"", e);
             }
-        }catch (ParseException e) {
-            Log.e("CheckForProfileKey", "Failed to determine profile creation date, using \"mojang\"", e);
         }
 
 

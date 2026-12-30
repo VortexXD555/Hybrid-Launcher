@@ -38,10 +38,12 @@ public final class HybridUI {
         private static boolean showing;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float t; // 0..1
+        private boolean started;
         private TextToSpeech tts;
         private boolean spoke;
         private ValueAnimator animator;
         private MediaPlayer chimePlayer;
+        private final Runnable startRunnable = this::startAnimation;
 
         // 5x5 pixel letter H
         private static final String[] H = {"#...#", "#...#", "#####", "#...#", "#...#"};
@@ -49,6 +51,7 @@ public final class HybridUI {
         private Intro(Activity a) {
             super(a);
             setClickable(true);
+            setAlpha(1f);
         }
 
         public static void show(Activity a) {
@@ -56,21 +59,45 @@ public final class HybridUI {
             showing = true;
             Intro v = new Intro(a);
             ((ViewGroup) a.getWindow().getDecorView()).addView(v, new ViewGroup.LayoutParams(-1, -1));
-            v.speak(a);
-            v.playChime(a);
+            // Do NOT start the timed animator during onCreate: the window may not
+            // be attached or laid out yet, so the animation would burn through its
+            // first frames unseen and look like a black screen. Wait for the first
+            // real draw after attach, then run the full 4.3s animation.
+            v.post(v.startRunnable);
+        }
+
+        private void startAnimation() {
+            if (started || animator != null || getParent() == null) return;
+            Activity a = (Activity) getContext();
+            started = true;
+            speak(a);
+            playChime(a);
             ValueAnimator an = ValueAnimator.ofFloat(0f, 1f);
-            v.animator = an;
+            animator = an;
             an.setDuration(4300);
             an.setInterpolator(new LinearInterpolator());
             an.addUpdateListener(x -> {
-                v.t = (float) x.getAnimatedValue();
-                v.setAlpha(v.t < .88f ? 1f : (1f - v.t) / .12f);
-                v.invalidate();
-                if (v.t >= 1f) {
-                    v.finishIntro();
+                t = (float) x.getAnimatedValue();
+                setAlpha(t < .88f ? 1f : (1f - t) / .12f);
+                invalidate();
+                if (t >= 1f) {
+                    finishIntro();
                 }
             });
             an.start();
+            invalidate();
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            post(startRunnable);
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            if (w > 0 && h > 0) post(startRunnable);
         }
 
         private void playChime(Activity a) {
@@ -90,6 +117,7 @@ public final class HybridUI {
         }
 
         private void finishIntro() {
+            removeCallbacks(startRunnable);
             if (animator != null) {
                 try { animator.cancel(); } catch (Throwable ignored) {}
                 animator = null;
@@ -171,11 +199,13 @@ public final class HybridUI {
             for (int r = 0; r < 5; r++) {
                 for (int col = 0; col < 5; col++) {
                     if (H[r].charAt(col) != '#') continue;
-                    float k = Math.max(0f, Math.min(1f, (t - i++ * .03f) / .2f));
+                    float k = Math.max(0f, Math.min(1f, (t + .12f - i++ * .012f) / .18f));
                     float e = 1f - (1f - k) * (1f - k) * (1f - k);
-                    float x = left + col * cell, y = top + r * cell - (1f - e) * h * .6f;
+                    // Rise from slightly below the logo area so the H is visible
+                    // in the very first frames instead of starting off-screen.
+                    float x = left + col * cell, y = top + r * cell + (1f - e) * cell * 1.6f;
                     p.setAlpha(255);
-                    p.setShadowLayer(cell * 0.35f, 0f, 0f,
+                    p.setShadowLayer(cell * 0.25f, 0f, 0f,
                             col < 2 ? 0xFF7C5CFF : col > 2 ? 0xFF22D3C5 : 0xFF9A7CFF);
                     p.setColor(col < 2 ? 0xFF7C5CFF : col > 2 ? 0xFF22D3C5 : 0xFF9A7CFF);
                     c.drawRect(x + 2, y + 2, x + cell - 2, y + cell - 2, p);
@@ -184,7 +214,7 @@ public final class HybridUI {
                 }
             }
 
-            float titleK = Math.max(0f, Math.min(1f, (t - .35f) / .25f));
+            float titleK = Math.max(0f, Math.min(1f, (t + .08f - .28f) / .22f));
             float titleY = top + cell * 6.4f + (1f - titleK) * cell * .8f;
             p.setShadowLayer(0f, 0f, 0f, 0);
             p.setColor(0xFFF4F6FB);
@@ -196,7 +226,7 @@ public final class HybridUI {
             c.drawText("HYBRID LAUNCHER", w / 2f, titleY, p);
             try { p.setLetterSpacing(0f); } catch (Throwable ignored) {}
 
-            float subK = Math.max(0f, Math.min(1f, (t - .5f) / .25f));
+            float subK = Math.max(0f, Math.min(1f, (t - .35f) / .22f));
             p.setColor(0xFF8B93A7);
             p.setAlpha((int) (255 * subK));
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
