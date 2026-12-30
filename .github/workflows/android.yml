@@ -138,22 +138,30 @@ jobs:
         continue-on-error: true
         run: |
           python3 - <<'PY'
-          import base64, json, os, subprocess
+          import base64, json, os, urllib.request, urllib.error
+          def api(url, payload):
+              tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+              req = urllib.request.Request("https://api.github.com" + url, data=json.dumps(payload).encode(),
+                  headers={"Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                           "Authorization": "Bearer " + tok, "User-Agent": "apk-publish"})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      return json.loads(r.read())
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("HTTP %d: %s" % (e.code, e.read().decode()[:400]))
+              except Exception as e:
+                  raise RuntimeError("net: %s" % e)
           try:
               data = open('out/app-debug-full.apk', 'rb').read()
               chunk = 18 * 1024 * 1024
               shas = []
               for i in range(0, len(data), chunk):
-                  payload = json.dumps({"content": base64.b64encode(data[i:i+chunk]).decode(), "encoding": "base64"})
-                  out = subprocess.check_output(["gh", "api", "--method", "POST",
-                                                 "-H", "Accept: application/vnd.github+json",
-                                                 "-H", "Content-Type: application/json",
-                                                 "repos/${{ github.repository }}/git/blobs", "--input", "-"],
-                                                input=payload.encode(), stderr=subprocess.STDOUT)
-                  shas.append(json.loads(out)["sha"])
+                  shas.append(api("/repos/${{ github.repository }}/git/blobs",
+                                  {"content": base64.b64encode(data[i:i+chunk]).decode(),
+                                   "encoding": "base64"})["sha"])
                   print("::notice::APK_BLOB=" + shas[-1])
               print("::notice::APK_BLOBS=" + ",".join(shas))
               print("Published", len(shas), "blobs for", len(data), "bytes")
           except Exception as e:
-              print("::notice::APK_PUBLISH_ERR=" + str(e)[:180])
+              print("::notice::APK_PUBLISH_ERR=" + str(e)[:500])
           PY
