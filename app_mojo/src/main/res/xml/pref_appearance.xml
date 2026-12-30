@@ -15,21 +15,25 @@
             android:summary="Launcher color theme (applies immediately)"
             app2:useSimpleSummaryProvider="true" />
         <Preference
+            android:icon="@drawable/ic_px_image"
             android:key="wallpaperPicker"
             android:summary="Choose a custom background image for the launcher home screen"
             android:title="Custom wallpaper" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_line_layers"
             android:key="reduceTransparency"
             android:summary="Solid dark surfaces instead of see-through glass, and no blur behind popups"
             android:title="Reduce transparency" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_line_motion"
             android:key="reduceMotion"
             android:summary="Disable non-essential animations"
             android:title="Reduce motion" />
         <SwitchPreferenceCompat
             android:defaultValue="true"
+            android:icon="@drawable/ic_line_voice"
             android:key="introVoiceEnabled"
             android:summary="Speak the welcome message when the launcher starts"
             android:title="Intro voice" />
@@ -37,12 +41,14 @@
             android:defaultValue="off"
             android:entries="@array/voice_guide_mode_names"
             android:entryValues="@array/voice_guide_mode_values"
+            android:icon="@drawable/ic_px_translate"
             android:key="voiceGuideMode"
             android:summary="Speak a short label when you tap a main home button"
             android:title="Voice guide"
             app2:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:defaultValue="true"
+            android:icon="@drawable/ic_line_fullscreen"
             android:key="launcherFullscreen"
             android:summary="Hide system bars for an immersive launcher experience"
             android:title="Full screen" />

@@ -7,6 +7,7 @@
     <PreferenceCategory android:title="@string/pref_screen_privacy_title">
         <SwitchPreferenceCompat
             android:defaultValue="true"
+            android:icon="@drawable/ic_line_shield"
             android:key="disableServerBlocklist"
             android:title="@string/pref_blocklist_disable_title"
             android:summary="@string/pref_blocklist_disable_description"/>

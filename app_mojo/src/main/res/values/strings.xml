@@ -362,7 +362,7 @@
     <string name="record_screen_permission_denied">Screen recording cancelled</string>
     <string name="record_screen_started_toast">Recording started</string>
     <string name="cursor_style_title">Cursor style</string>
-    <string name="cursor_style_summary">Cursor drawn in game when the game has no cursor of its own</string>
+    <string name="cursor_style_summary">Cursor drawn in game when the game has no cursor of its own — tap to preview all styles</string>
     <string name="cursor_opacity_title">Cursor opacity</string>
     <string name="cursor_opacity_summary">Transparency of the in-game cursor</string>
     <string name="accounts_add_title">Add / sign in account</string>

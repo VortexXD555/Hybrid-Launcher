@@ -4,10 +4,12 @@
         <item>Pointer</item>
         <item>Crosshair</item>
         <item>Dot</item>
+        <item>Three Swords</item>
     </string-array>
     <string-array name="cursor_style_values">
         <item>pointer</item>
         <item>crosshair</item>
         <item>dot</item>
+        <item>swords</item>
     </string-array>
 </resources>

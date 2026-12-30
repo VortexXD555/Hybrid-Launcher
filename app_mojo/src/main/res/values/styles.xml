@@ -39,6 +39,12 @@
         <item name="android:textColorPrimary">@color/home_text</item>
         <item name="android:textColorSecondary">@color/home_text_dim</item>
         <item name="colorAccent">@color/home_violet</item>
+        <item name="preferenceCategoryStyle">@style/Hybrid.Preference.Category</item>
+    </style>
+
+    <!-- Frosted settings: accent category headers (accent bar + spaced uppercase label) -->
+    <style name="Hybrid.Preference.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/preference_category_hybrid</item>
     </style>
 
     <style name="MojoLauncher.AppTheme" parent="MojoLauncher"/>

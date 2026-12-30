@@ -5,16 +5,15 @@
     <git.artdeell.mojo.prefs.BackButtonPreference />
 
     <PreferenceCategory android:title="@string/pref_screen_cursor_title">
-        <androidx.preference.ListPreference
+        <git.artdeell.mojo.prefs.CursorStylePreference
             android:defaultValue="pointer"
-            android:entries="@array/cursor_style_names"
-            android:entryValues="@array/cursor_style_values"
+            android:icon="@drawable/ic_mouse_pointer"
             android:key="cursorStyle"
             android:summary="@string/cursor_style_summary"
-            android:title="@string/cursor_style_title"
-            app2:useSimpleSummaryProvider="true" />
+            android:title="@string/cursor_style_title" />
         <androidx.preference.SeekBarPreference
             android:defaultValue="100"
+            android:icon="@drawable/ic_line_opacity"
             android:key="cursorOpacity"
             android:max="100"
             android:min="10"

@@ -44,6 +44,7 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         int drawableRes = R.drawable.ic_mouse_pointer;
         if ("crosshair".equals(cursorStyle)) drawableRes = R.drawable.ic_cursor_crosshair;
         else if ("dot".equals(cursorStyle)) drawableRes = R.drawable.ic_cursor_dot;
+        else if ("swords".equals(cursorStyle)) drawableRes = R.drawable.ic_cursor_swords;
         cursorDrawable = ContextCompat.getDrawable(context, drawableRes);
         assert cursorDrawable != null;
         int opacity = prefs.getInt("cursorOpacity", 100);

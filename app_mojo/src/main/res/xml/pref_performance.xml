@@ -5,17 +5,20 @@
     <PreferenceCategory android:title="@string/preference_category_experimental_settings">
 
         <SwitchPreferenceCompat
+            android:icon="@drawable/ic_line_dump"
             android:key="dump_shaders"
             android:title="@string/preference_shader_dump_title"
             android:summary="@string/preference_shader_dump_description"
             />
         <SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_line_chip"
             android:key="bigCoreAffinity"
             android:title="@string/preference_force_big_core_title"
             android:summary="@string/preference_force_big_core_desc" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_line_wave"
             android:key="freedrenoSysmem"
             android:title="@string/preference_sysmem_title"
             android:summary="@string/preference_sysmem_summary"
@@ -29,6 +32,7 @@
             />
         <SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_line_wrench"
             android:key="ubwcWorkaround"
             android:title="@string/preference_ubwc_title"
             android:summary="@string/preference_ubwc_summary"

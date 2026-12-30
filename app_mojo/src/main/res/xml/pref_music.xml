@@ -7,17 +7,20 @@
     <PreferenceCategory android:title="@string/pref_screen_music_title">
         <SwitchPreferenceCompat
             android:defaultValue="false"
+            android:icon="@drawable/ic_line_music"
             android:key="musicEnabled"
             android:summary="Play a soft background loop while using the launcher"
             android:title="Background music" />
         <androidx.preference.SeekBarPreference
             android:defaultValue="40"
+            android:icon="@drawable/ic_line_volume"
             android:key="musicVolume"
             android:max="100"
             android:summary="Music volume"
             android:title="Music volume"
             app2:showSeekBarValue="true" />
         <Preference
+            android:icon="@drawable/ic_line_search"
             android:key="musicPlayerOpen"
             android:summary="@string/music_search_summary"
             android:title="@string/music_search_title" />
