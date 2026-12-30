@@ -123,6 +123,20 @@ jobs:
           name: app-release-aab
           path: out/app-gplay.aab
 
+      - name: Publish debug APK to GitHub Release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view debug-build >/dev/null 2>&1; then
+            gh release upload debug-build out/app-debug-full.apk --clobber
+          else
+            gh release create debug-build out/app-debug-full.apk \
+              --title "Debug Builds" \
+              --notes "Latest debug APK from CI. Commit: ${{ github.sha }}" \
+              --target "${{ github.sha }}"
+          fi
+
       - name: Upload onto the Google Play testing track
         continue-on-error: true
         if: github.repository_owner == 'MojoLauncher' && github.ref_name == 'v3_openjdk'
