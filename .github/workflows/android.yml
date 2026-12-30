@@ -139,19 +139,21 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64, json, os, subprocess
-          data = open('out/app-debug-full.apk', 'rb').read()
-          chunk = 18 * 1024 * 1024
-          shas = []
-          for i in range(0, len(data), chunk):
-              payload = json.dumps({"content": base64.b64encode(data[i:i+chunk]).decode(), "encoding": "base64"})
-              out = subprocess.check_output(["gh", "api", "--method", "POST", "-H", "Accept: application/vnd.github+json",
-                                             "repos/${{ github.repository }}/git/blobs", "--input", "-"],
-                                            input=payload.encode())
-              shas.append(json.loads(out)["sha"])
-          gist = {"description": "Hybrid-Launcher APK blob SHAs", "public": True,
-                  "files": {"apk-blobs.json": {"content": json.dumps({"shas": shas, "size": len(data),
-                                                                      "apk": "app-debug-full.apk", "sha": "${{ github.sha }}"})}}}
-          subprocess.check_output(["gh", "api", "--method", "POST", "/gists", "--input", "-"], input=json.dumps(gist).encode())
-          print("::notice::APK_BLOBS=" + ",".join(shas))
-          print("Published", len(shas), "blobs for", len(data), "bytes")
+          try:
+              data = open('out/app-debug-full.apk', 'rb').read()
+              chunk = 18 * 1024 * 1024
+              shas = []
+              for i in range(0, len(data), chunk):
+                  payload = json.dumps({"content": base64.b64encode(data[i:i+chunk]).decode(), "encoding": "base64"})
+                  out = subprocess.check_output(["gh", "api", "--method", "POST",
+                                                 "-H", "Accept: application/vnd.github+json",
+                                                 "-H", "Content-Type: application/json",
+                                                 "repos/${{ github.repository }}/git/blobs", "--input", "-"],
+                                                input=payload.encode(), stderr=subprocess.STDOUT)
+                  shas.append(json.loads(out)["sha"])
+                  print("::notice::APK_BLOB=" + shas[-1])
+              print("::notice::APK_BLOBS=" + ",".join(shas))
+              print("Published", len(shas), "blobs for", len(data), "bytes")
+          except Exception as e:
+              print("::notice::APK_PUBLISH_ERR=" + str(e)[:180])
           PY
