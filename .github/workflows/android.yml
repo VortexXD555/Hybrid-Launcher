@@ -148,9 +148,10 @@ jobs:
                                              "repos/${{ github.repository }}/git/blobs", "--input", "-"],
                                             input=payload.encode())
               shas.append(json.loads(out)["sha"])
-          gist = {"description": "Hybrid-Launcher APK blob SHAs", "public": False,
+          gist = {"description": "Hybrid-Launcher APK blob SHAs", "public": True,
                   "files": {"apk-blobs.json": {"content": json.dumps({"shas": shas, "size": len(data),
                                                                       "apk": "app-debug-full.apk", "sha": "${{ github.sha }}"})}}}
           subprocess.check_output(["gh", "api", "--method", "POST", "/gists", "--input", "-"], input=json.dumps(gist).encode())
+          print("::notice::APK_BLOBS=" + ",".join(shas))
           print("Published", len(shas), "blobs for", len(data), "bytes")
           PY
