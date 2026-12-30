@@ -136,14 +136,17 @@ jobs:
 
       - name: Publish debug APK blobs for retrieval
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           import base64, json, os, urllib.request, urllib.error
           def api(url, payload):
-              tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+              tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
               req = urllib.request.Request("https://api.github.com" + url, data=json.dumps(payload).encode(),
                   headers={"Accept": "application/vnd.github+json", "Content-Type": "application/json",
-                           "Authorization": "Bearer " + tok, "User-Agent": "apk-publish"})
+                           "Authorization": "Bearer " + tok.strip(), "User-Agent": "apk-publish"})
               try:
                   with urllib.request.urlopen(req) as r:
                       return json.loads(r.read())
@@ -152,6 +155,8 @@ jobs:
               except Exception as e:
                   raise RuntimeError("net: %s" % e)
           try:
+              tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+              print("::notice::TOKLEN=%d" % len(tok))
               data = open('out/app-debug-full.apk', 'rb').read()
               chunk = 18 * 1024 * 1024
               shas = []
