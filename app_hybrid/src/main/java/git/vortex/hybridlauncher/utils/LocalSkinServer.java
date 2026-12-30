@@ -15,6 +15,10 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.PrivateKey;
+import java.security.Signature;
 
 import git.vortex.hybridlauncher.Logger;
 import git.vortex.hybridlauncher.Tools;
@@ -25,6 +29,9 @@ public final class LocalSkinServer {
     private int mPort;
     private String mUsername = "Player";
     private String mUuid = "00000000000000000000000000000000";
+    // Modern Minecraft (authlib 7.x) ignores textures whose signature it cannot verify,
+    // so the profile is signed with this key and the public key is advertised in the metadata.
+    private static KeyPair sSigningKeys;
 
     private LocalSkinServer() {}
 
@@ -52,6 +59,48 @@ public final class LocalSkinServer {
         Log.i("HybridSkinServer", "Local skin server ready at " + url + " for " + sInstance.mUsername);
         try { Logger.appendToLog("HybridSkinServer: started at " + url + " user=" + sInstance.mUsername); } catch (Throwable ignored) {}
         return url;
+    }
+
+    private static synchronized KeyPair signingKeys() {
+        if (sSigningKeys == null) {
+            try {
+                KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                gen.initialize(2048);
+                sSigningKeys = gen.generateKeyPair();
+            } catch (Exception e) {
+                Log.w("HybridSkinServer", "Could not create signing key", e);
+            }
+        }
+        return sSigningKeys;
+    }
+
+    /** PEM public key for the metadata "signaturePublickey" field, JSON-escaped. */
+    private static String publicKeyPem() {
+        KeyPair keys = signingKeys();
+        if (keys == null) return null;
+        String b64 = Base64.encodeToString(keys.getPublic().getEncoded(), Base64.NO_WRAP);
+        StringBuilder pem = new StringBuilder("-----BEGIN PUBLIC KEY-----\\n");
+        for (int i = 0; i < b64.length(); i += 64) {
+            pem.append(b64, i, Math.min(b64.length(), i + 64)).append("\\n");
+        }
+        pem.append("-----END PUBLIC KEY-----\\n");
+        return pem.toString();
+    }
+
+    /** Base64 SHA1withRSA signature of the textures payload, or null if signing is unavailable. */
+    private static String signPayload(String base64Payload) {
+        KeyPair keys = signingKeys();
+        if (keys == null) return null;
+        try {
+            PrivateKey priv = keys.getPrivate();
+            Signature sig = Signature.getInstance("SHA1withRSA");
+            sig.initSign(priv);
+            sig.update(base64Payload.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(sig.sign(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            Log.w("HybridSkinServer", "Could not sign textures", e);
+            return null;
+        }
     }
 
     private void acceptLoop() {
@@ -94,7 +143,9 @@ public final class LocalSkinServer {
             } else if (path.contains("/sessionserver/session/minecraft/profile/")) {
                 sendProfileJson(out, headOnly);
             } else {
-                String meta = "{\"meta\":{\"serverName\":\"HybridLauncher\"},\"skinDomains\":[\"127.0.0.1\",\"localhost\"]}";
+                String pem = publicKeyPem();
+                String keyField = pem != null ? ",\"signaturePublickey\":\"" + pem + "\"" : "";
+                String meta = "{\"meta\":{\"serverName\":\"HybridLauncher\"},\"skinDomains\":[\"127.0.0.1\",\"localhost\"]" + keyField + "}";
                 sendResponse(out, "200 OK", "application/json", meta.getBytes(StandardCharsets.UTF_8), headOnly, true);
             }
         } catch (IOException e) {
@@ -126,8 +177,10 @@ public final class LocalSkinServer {
         }
         textures.append("}}");
         String base64 = Base64.encodeToString(textures.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
-        String profile = "{\"id\":\"" + mUuid + "\",\"name\":\"" + mUsername + "\",\"properties\":[{\"name\":\"textures\",\"value\":\"" + base64 + "\"}]}";
-        try { Logger.appendToLog("HybridSkinServer: profile served user=" + mUsername + " slim=" + slim); } catch (Throwable ignored) {}
+        String signature = signPayload(base64);
+        String sigField = signature != null ? ",\"signature\":\"" + signature + "\"" : "";
+        String profile = "{\"id\":\"" + mUuid + "\",\"name\":\"" + mUsername + "\",\"properties\":[{\"name\":\"textures\",\"value\":\"" + base64 + "\"" + sigField + "}]}";
+        try { Logger.appendToLog("HybridSkinServer: profile served user=" + mUsername + " slim=" + slim + " signed=" + (signature != null)); } catch (Throwable ignored) {}
         sendResponse(out, "200 OK", "application/json", profile.getBytes(StandardCharsets.UTF_8), headOnly, false);
     }
 
