@@ -60,11 +60,11 @@ public final class HybridUI {
             v.playChime(a);
             ValueAnimator an = ValueAnimator.ofFloat(0f, 1f);
             v.animator = an;
-            an.setDuration(2800);
+            an.setDuration(4300);
             an.setInterpolator(new LinearInterpolator());
             an.addUpdateListener(x -> {
                 v.t = (float) x.getAnimatedValue();
-                v.setAlpha(v.t < .85f ? 1f : (1f - v.t) / .15f);
+                v.setAlpha(v.t < .88f ? 1f : (1f - v.t) / .12f);
                 v.invalidate();
                 if (v.t >= 1f) {
                     v.finishIntro();
