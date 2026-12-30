@@ -12,6 +12,7 @@
     <!-- Resolution settings -->
     <TextView
         android:id="@+id/editResolution_textView"
+        android:textColor="@color/home_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_5sdp"
@@ -36,6 +37,7 @@
 
     <TextView
         android:id="@+id/editResolution_textView_percent"
+        android:textColor="@color/home_text_dim"
         android:layout_width="150dp"
         android:layout_height="0dp"
         android:gravity="end"
@@ -48,6 +50,7 @@
     <!-- Gyroscope settings -->
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGyro"
+        android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
         android:text="@string/preference_enable_gyro_title"
@@ -57,6 +60,7 @@
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGyroX"
+        android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
         android:text="@string/preference_gyro_invert_x_axis"
@@ -66,6 +70,7 @@
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGyroY"
+        android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
         android:text="@string/preference_gyro_invert_y_axis"
@@ -76,6 +81,7 @@
     <!-- Gyroscope sensitivity -->
     <TextView
         android:id="@+id/editGyro_textView"
+        android:textColor="@color/home_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_5sdp"
@@ -102,6 +108,7 @@
 
     <TextView
         android:id="@+id/editGyro_textView_percent"
+        android:textColor="@color/home_text_dim"
         android:layout_width="150dp"
         android:layout_height="0dp"
         android:gravity="end"
@@ -115,6 +122,7 @@
     <!-- Mouse settings -->
     <TextView
         android:id="@+id/editMouseSpeed_textView"
+        android:textColor="@color/home_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_5sdp"
@@ -141,6 +149,7 @@
 
     <TextView
         android:id="@+id/editMouseSpeed_textView_percent"
+        android:textColor="@color/home_text_dim"
         android:layout_width="150dp"
         android:layout_height="0dp"
         android:gravity="end"
@@ -153,6 +162,7 @@
     <!-- Gesture toggle -->
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/checkboxGesture"
+        android:textColor="@color/home_text"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_36sdp"
         android:text="@string/mcl_disable_gestures"
@@ -163,6 +173,7 @@
     <!-- gesture settings -->
     <TextView
         android:id="@+id/editGestureDelay_textView"
+        android:textColor="@color/home_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_5sdp"
@@ -189,6 +200,7 @@
 
     <TextView
         android:id="@+id/editGestureDelay_textView_percent"
+        android:textColor="@color/home_text_dim"
         android:layout_width="150dp"
         android:layout_height="0dp"
         android:gravity="end"
@@ -201,6 +213,7 @@
     <!-- button transparency seekbar -->
     <TextView
         android:id="@+id/buttonTransparency_textView"
+        android:textColor="@color/home_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_5sdp"
@@ -227,6 +240,7 @@
 
     <TextView
         android:id="@+id/buttonTransparency_textView_percent"
+        android:textColor="@color/home_text_dim"
         android:layout_width="150dp"
         android:layout_height="0dp"
         android:gravity="end"

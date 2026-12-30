@@ -119,6 +119,9 @@ public final class MusicPlaybackManager {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
+            // Loop the preview so one song plays continuously (e.g. for
+            // an hour) instead of stopping when the 30s preview ends.
+            mPlayer.setLooping(true);
             mPlayer.setDataSource(mCurrent.url);
             mPlayer.setOnPreparedListener(mp -> {
                 mPrepared = true;

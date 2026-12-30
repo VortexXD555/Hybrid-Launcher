@@ -120,7 +120,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     Instance instance;
     Account account;
 
-    private ArrayAdapter<String> gameActionArrayAdapter;
+    private GameMenuAdapter gameActionArrayAdapter;
     private AdapterView.OnItemClickListener gameActionClickListener;
     public ArrayAdapter<String> ingameControlsEditorArrayAdapter;
     public AdapterView.OnItemClickListener ingameControlsEditorListener;
@@ -266,8 +266,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             setTitle("MojoLauncher (" + version + ")");
 
             // Menu
-            gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+            gameActionArrayAdapter = new GameMenuAdapter(
+                    java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
@@ -281,6 +281,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             };
             navDrawer.setAdapter(gameActionArrayAdapter);
             navDrawer.setOnItemClickListener(gameActionClickListener);
+            navDrawer.setDivider(null);
+            navDrawer.setDividerHeight(0);
+            navDrawer.setPadding(0, 8, 0, 12);
+            try {
+                android.graphics.drawable.Drawable frostedBg =
+                        git.artdeell.mojo.utils.WallpaperHelper.getFrostedBackground(this);
+                if (frostedBg != null) navDrawer.setBackground(frostedBg);
+            } catch (Throwable ignored) {
+            }
             drawerLayout.closeDrawers();
 
             launcherGLView.setSurfaceReadyListener(() -> {
@@ -344,6 +353,53 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         Toast.makeText(this, R.string.record_screen_started_toast, Toast.LENGTH_SHORT).show();
     }
 
+    /** Game drawer rows: clean glass rows with a line icon + label. */
+    private class GameMenuAdapter extends android.widget.BaseAdapter {
+        private final java.util.List<String> mItems;
+        private final int[] mIcons = {
+                R.drawable.ic_line_power, R.drawable.ic_line_filetext,
+                R.drawable.ic_line_keyboard, R.drawable.ic_line_sliders,
+                R.drawable.ic_line_gamepad, R.drawable.ic_line_record
+        };
+
+        GameMenuAdapter(java.util.List<String> items) {
+            mItems = items;
+        }
+
+        @Override
+        public int getCount() {
+            return mItems.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return mItems.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            View view = convertView;
+            if (view == null) {
+                view = getLayoutInflater().inflate(R.layout.item_game_menu, parent, false);
+            }
+            android.widget.ImageView icon = view.findViewById(R.id.game_menu_icon);
+            TextView label = view.findViewById(R.id.game_menu_label);
+            if (position >= 0 && position < mIcons.length) {
+                icon.setImageResource(mIcons[position]);
+                icon.setVisibility(View.VISIBLE);
+            } else {
+                icon.setVisibility(View.GONE);
+            }
+            label.setText(mItems.get(position));
+            return view;
+        }
+    }
+
     private void refreshRecordMenuLabel() {
         if (navDrawer == null) return;
         ArrayList<String> items = new ArrayList<>();
@@ -352,7 +408,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             items.set(5, getString(ScreenRecordService.isRecording
                     ? R.string.record_screen_stop : R.string.record_screen_start));
         }
-        gameActionArrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, items);
+        gameActionArrayAdapter = new GameMenuAdapter(items);
         navDrawer.setAdapter(gameActionArrayAdapter);
     }
 
@@ -390,6 +446,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         drawerLayout = findViewById(R.id.main_drawer_options);
         navDrawer = findViewById(R.id.main_navigation_view);
         loggerView = findViewById(R.id.mainLoggerView);
+        try {
+            android.graphics.drawable.Drawable loggerBg =
+                    git.artdeell.mojo.utils.WallpaperHelper.getFrostedBackground(this);
+            if (loggerBg != null) loggerView.setBackground(loggerBg);
+        } catch (Throwable ignored) {
+        }
         touchCharInput = findViewById(R.id.mainTouchCharInput);
         mDrawerPullButton = findViewById(R.id.drawer_button);
         mHotbarView = findViewById(R.id.hotbar_view);
@@ -505,7 +567,17 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         AlertDialog.Builder dialog = new AlertDialog.Builder(this);
         dialog.setTitle(R.string.control_customkey);
         dialog.setItems(KeycodeUtils.generateKeyName(), (dInterface, position) -> KeycodeUtils.execKeyIndex(position));
-        dialog.show();
+        AlertDialog shown = dialog.show();
+        try {
+            if (shown.getWindow() != null) {
+                shown.getWindow().setBackgroundDrawableResource(R.drawable.bg_glass_panel);
+            }
+            if (shown.getListView() != null) {
+                shown.getListView().setDivider(null);
+                shown.getListView().setDividerHeight(0);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     boolean isInEditor;

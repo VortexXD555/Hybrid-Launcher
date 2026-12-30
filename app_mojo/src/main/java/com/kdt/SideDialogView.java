@@ -109,7 +109,13 @@ public abstract class SideDialogView {
         mDialogLayout.setTranslationZ(10);
 
         mDialogLayout.setVisibility(View.VISIBLE);
-        mDialogLayout.setBackground(ResourcesCompat.getDrawable(mDialogLayout.getResources(), R.drawable.background_control_editor, null));
+        android.graphics.drawable.Drawable themedBg = null;
+        try {
+            themedBg = git.artdeell.mojo.utils.WallpaperHelper.getFrostedBackground(mDialogLayout.getContext());
+        } catch (Throwable ignored) {
+        }
+        mDialogLayout.setBackground(themedBg != null ? themedBg
+                : ResourcesCompat.getDrawable(mDialogLayout.getResources(), R.drawable.background_control_editor, null));
 
         //TODO offset better according to view width
         mDialogLayout.setX(-mDialogLayout.getResources().getDimensionPixelOffset(R.dimen._280sdp));

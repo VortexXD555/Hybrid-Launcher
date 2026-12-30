@@ -6,11 +6,12 @@
         android:id="@+id/top_log_view"
         android:layout_width="match_parent"
         android:layout_height="70dp"
-        android:background="#555555"
+        android:background="#E6151926"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/log_title"
+        android:textColor="@color/home_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingHorizontal="25dp"
@@ -63,6 +64,7 @@
 
         <TextView
             android:id="@+id/content_log_view"
+        android:textColor="@color/home_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textIsSelectable="true"/>
