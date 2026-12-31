@@ -48,6 +48,22 @@ jobs:
           name: mesa-aar
           path: app_hybrid/libs
 
+      - name: Get MobileGlues
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download dev-latest --repo FCL-Team/MobileGlues-Build --pattern "MobileGlues-release.aar" --dir app_hybrid/libs --clobber
+
+      - name: Get Krypton Wrapper
+        uses: dawidd6/action-download-artifact@v6
+        continue-on-error: true
+        with:
+          repo: FCL-Team/NG-GL4ES
+          workflow: build.yml
+          workflow_conclusion: success
+          name: NG-GL4ES-release.aar
+          path: app_hybrid/libs
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.5"

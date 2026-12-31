@@ -2,10 +2,12 @@ package git.vortex.hybridlauncher.game.renderer;
 
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.FREEDRENO_RENDERER;
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.GL4ES_RENDERER;
+import static git.vortex.hybridlauncher.game.renderer.def.Renderers.KRYPTON_RENDERER;
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.LEGACYZINK_RENDERER;
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.LTW_RENDERER;
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.MESA_RENDERER;
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.MESA_RENDERER_EXT;
+import static git.vortex.hybridlauncher.game.renderer.def.Renderers.MOBILEGLUES_RENDERER;
 import static git.vortex.hybridlauncher.game.renderer.def.Renderers.ZINK_RENDERER;
 
 import android.content.Context;
@@ -45,13 +47,14 @@ import git.artdeell.mojoexec.MojoExec;
  */
 public class GameRenderer {
     private final static String TAG = "Renderer";
+    private final static String DEFAULT_RENDERER = LTW_RENDERER;
     private final static String FALLBACK_RENDERER = GL4ES_RENDERER;
     private RenderSpec currentRenderer;
     private Map<String, String> environment = new HashMap<>();
 
     public GameRenderer(String currentRenderer) {
         this.currentRenderer = getKnownRenderer(currentRenderer);
-        if(this.currentRenderer == null) this.currentRenderer = getKnownRenderer(GL4ES_RENDERER);
+        if(this.currentRenderer == null) this.currentRenderer = getKnownRenderer(DEFAULT_RENDERER);
         if(this.currentRenderer == null) throw new IllegalStateException("Failed to create the current renderer!");
         // Setting it up here so SDL/GLFW can take it later
         MojoExec.setUseBigCoreAffinity(LauncherPreferences.PREF_BIG_CORE_AFFINITY);
@@ -70,6 +73,8 @@ public class GameRenderer {
             case "opengles2_5":
             case GL4ES_RENDERER: return new GLESRenderSpec.GL4ESRenderSpec();
             case LTW_RENDERER: return new GLESRenderSpec.LTWRenderSpec();
+            case MOBILEGLUES_RENDERER: return new GLESRenderSpec.MobileGluesRenderSpec();
+            case KRYPTON_RENDERER: return new GLESRenderSpec.KryptonRenderSpec();
             case ZINK_RENDERER: return new MesaRenderSpec.ZinkRenderSpec();
             case FREEDRENO_RENDERER: return new MesaRenderSpec.FreedrenoRenderSpec();
             case MESA_RENDERER: return new MesaRenderSpec();
@@ -146,18 +151,31 @@ public class GameRenderer {
     }
 
     /**
-     * Set up the current renderer or fallback to {@link GameRenderer#FALLBACK_RENDERER} if failed
+     * Set up the current renderer, falling back to {@link GameRenderer#DEFAULT_RENDERER}
+     * and then to {@link GameRenderer#FALLBACK_RENDERER} if failed
      *
      * @return whether the renderer setup was successful
      */
     public boolean maybeSetupRenderer() {
         setRendererLibraryPath(Tools.NATIVE_LIB_DIR, currentRenderer.librarySearchPath());
-        if (!currentRenderer.setupRenderer()) {
-            Log.e(TAG, "Failed to setup renderer " + currentRenderer.name() + ", falling back to " + FALLBACK_RENDERER);
-            // Hopefully (yes, it's going to be fun if it returns null for the fallback renderer. Shouldn't happen though)
-            return getKnownRenderer(FALLBACK_RENDERER).setupRenderer();
+        if (currentRenderer.setupRenderer()) return true;
+        if (!DEFAULT_RENDERER.equals(currentRenderer.tag())) {
+            Log.e(TAG, "Failed to setup renderer " + currentRenderer.name() + ", falling back to " + DEFAULT_RENDERER);
+            RenderSpec fallback = getKnownRenderer(DEFAULT_RENDERER);
+            setRendererLibraryPath(Tools.NATIVE_LIB_DIR, fallback.librarySearchPath());
+            if (new File(Tools.NATIVE_LIB_DIR, fallback.library()).exists() && fallback.setupRenderer()) {
+                currentRenderer = fallback;
+                return true;
+            }
         }
-        return true;
+        Log.e(TAG, "Falling back to " + FALLBACK_RENDERER);
+        RenderSpec gl4es = getKnownRenderer(FALLBACK_RENDERER);
+        setRendererLibraryPath(Tools.NATIVE_LIB_DIR, gl4es.librarySearchPath());
+        if (gl4es.setupRenderer()) {
+            currentRenderer = gl4es;
+            return true;
+        }
+        return false;
     }
 
     /**
