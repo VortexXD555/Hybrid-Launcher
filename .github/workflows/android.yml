@@ -91,11 +91,6 @@ jobs:
       - name: Build Debug .apk
         run: |
           # Build the launcher
-          ls app_hybrid/libs | while IFS= read -r f; do echo "::notice::libs: $f"; done
-          for aar in app_hybrid/libs/*.aar; do
-            m=$(unzip -p "$aar" AndroidManifest.xml 2>/dev/null | grep -o 'minSdkVersion="[^"]*"' | head -1 || true)
-            echo "::notice::${aar##*/} $m"
-          done
           if gradle :app_hybrid:assembleFullDebug > /tmp/build_full.log 2>&1; then
             mv app_hybrid/build/outputs/apk/full/debug/app_hybrid-full-debug.apk out/app-debug-full.apk
           else
