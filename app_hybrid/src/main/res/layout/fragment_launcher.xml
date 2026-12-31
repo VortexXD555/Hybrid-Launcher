@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hybrid Launcher home screen (Aurora Material 3 concept).
+     Every control from the previous portrait and landscape home layouts is kept, with the same IDs. -->
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/fragment_menu_main"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:orientation="vertical"
+	android:background="?attr/hlBackground">
+
+	<ScrollView
+		android:id="@+id/menu_scroll"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:fillViewport="true">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingStart="16dp"
+			android:paddingTop="16dp"
+			android:paddingEnd="16dp"
+			android:paddingBottom="8dp">
+
+			<!-- Header: logo, title, tagline, skin avatar -->
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
+
+				<ImageView
+					android:layout_width="44dp"
+					android:layout_height="44dp"
+					android:contentDescription="@null"
+					android:src="@drawable/ic_hybrid_full" />
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="12dp"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="Hybrid Launcher"
+						android:textColor="@color/home_text"
+						android:textSize="22sp"
+						android:textStyle="bold" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:text="Play Your Way"
+						android:textColor="@color/home_text_dim"
+						android:textSize="13sp" />
+				</LinearLayout>
+
+				<!-- Skin avatar; tap opens the Skin Manager (wired in MainMenuFragment) -->
+				<ImageView
+					android:id="@+id/main_menu_skin_preview"
+					android:layout_width="52dp"
+					android:layout_height="52dp"
+					android:background="@drawable/bg_home_panel"
+					android:clickable="true"
+					android:focusable="true"
+					android:padding="4dp"
+					android:scaleType="fitCenter"
+					android:contentDescription="Skin preview" />
+			</LinearLayout>
+
+			<!-- Hero card: selected profile, version and play -->
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="18dp"
+				android:background="@drawable/bg_home_card"
+				android:orientation="vertical"
+				android:padding="16dp">
+
+				<TextView
+					android:id="@+id/skin_username_text"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:ellipsize="end"
+					android:maxLines="1"
+					android:textColor="@color/home_text"
+					android:textSize="20sp"
+					android:textStyle="bold"
+					tools:text="Player" />
+
+				<!-- Live 3D player model (replaces the old text label); drag to rotate, tap opens Wardrobe -->
+				<view
+					class="git.vortex.hybridlauncher.utils.HybridUI$SkinView3D"
+					android:id="@+id/skin_model_3d"
+					android:layout_width="match_parent"
+					android:layout_height="120dp"
+					android:layout_marginTop="6dp"
+					android:clickable="true"
+					android:focusable="true"
+					android:contentDescription="3D player model" />
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="14dp"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<com.kdt.mcgui.mcVersionSpinner
+						android:id="@+id/mc_version_spinner"
+						android:layout_width="0dp"
+						android:layout_height="52dp"
+						android:layout_weight="1"
+						android:background="@drawable/bg_home_panel"
+						android:textColor="@color/home_text"
+						android:paddingStart="12dp"
+						android:drawableEnd="@drawable/spinner_arrow"
+						app:drawableEndSize="@dimen/padding_heavy"
+						app:drawableStartIntegerScaling="true"
+						app:drawableStartSize="@dimen/_36sdp"
+						app:drawableEndPadding="@dimen/_1sdp" />
+
+					<ImageButton
+						android:id="@+id/edit_profile_button"
+						android:layout_width="52dp"
+						android:layout_height="52dp"
+						android:background="?android:attr/selectableItemBackground"
+						android:src="@drawable/ic_akar_pencil" />
+				</LinearLayout>
+
+				<com.kdt.mcgui.MineButton
+					android:id="@+id/play_button"
+					android:layout_width="match_parent"
+					android:layout_height="60dp"
+					android:layout_marginTop="12dp"
+					android:textAllCaps="true"
+					android:text="@string/main_play" />
+			</LinearLayout>
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="20dp"
+				android:layout_marginBottom="10dp"
+				android:text="TOOLS &amp; COMMUNITY"
+				android:textColor="@color/home_text_dim"
+				android:textSize="12sp"
+				android:textStyle="bold" />
+
+			<!-- Row 1 -->
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
+
+				<LinearLayout
+					android:id="@+id/news_button"
+					style="@style/HomeMenuTile"
+					android:layout_marginEnd="6dp">
+
+					<ImageView
+						android:layout_width="30dp"
+						android:layout_height="30dp"
+						android:contentDescription="@null"
+						android:src="@drawable/ic_akar_book_open" />
+
+					<TextView
+						style="@style/HomeMenuTileLabel"
+						android:text="@string/mcl_tab_wiki" />
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/social_media_button"
+					style="@style/HomeMenuTile"
+					android:layout_marginStart="6dp">
+
+					<ImageView
+						android:layout_width="30dp"
+						android:layout_height="30dp"
+						android:contentDescription="@null"
+						android:src="@drawable/ic_lucide_message_circle" />
+
+					<TextView
+						style="@style/HomeMenuTileLabel"
+						android:text="@string/mcl_button_social_media" />
+				</LinearLayout>
+			</LinearLayout>
+
+			<!-- Row 2 -->
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:orientation="horizontal">
+
+				<LinearLayout
+					android:id="@+id/custom_control_button"
+					style="@style/HomeMenuTile"
+					android:layout_marginEnd="6dp">
+
+					<ImageView
+						android:layout_width="30dp"
+						android:layout_height="30dp"
+						android:contentDescription="@null"
+						android:src="@drawable/ic_lucide_gamepad_2" />
+
+					<TextView
+						style="@style/HomeMenuTileLabel"
+						android:text="@string/mcl_option_customcontrol" />
+				</LinearLayout>
+
+				<LinearLayout
+					android:id="@+id/install_jar_button"
+					style="@style/HomeMenuTile"
+					android:layout_marginStart="6dp">
+
+					<ImageView
+						android:layout_width="30dp"
+						android:layout_height="30dp"
+						android:contentDescription="@null"
+						android:src="@drawable/ic_lucide_coffee" />
+
+					<TextView
+						style="@style/HomeMenuTileLabel"
+						android:text="@string/main_install_jar_file" />
+				</LinearLayout>
+			</LinearLayout>
+
+			<!-- Row 3 -->
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:orientation="horizontal">
+
+				<LinearLayout
+					android:id="@+id/tools_button"
+					style="@style/HomeMenuTile"
+					android:layout_marginEnd="6dp">
+
+					<ImageView
+						android:layout_width="30dp"
+						android:layout_height="30dp"
+						android:contentDescription="@null"
+						android:src="@android:drawable/ic_menu_manage" />
+
+					<TextView
+						style="@style/HomeMenuTileLabel"
+						android:text="Tools" />
+				</LinearLayout>
+
+				<com.kdt.mcgui.MineButton
+					android:id="@+id/play_tile_button"
+					android:layout_width="0dp"
+					android:layout_height="92dp"
+					android:layout_weight="1"
+					android:layout_marginStart="6dp"
+					android:textAllCaps="true"
+					android:text="@string/main_play" />
+			</LinearLayout>
+		</LinearLayout>
+	</ScrollView>
+
+	<!-- Bottom navigation bar: quick actions -->
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:background="?attr/hlSurface"
+		android:gravity="center"
+		android:orientation="horizontal"
+		android:paddingStart="8dp"
+		android:paddingTop="8dp"
+		android:paddingEnd="8dp"
+		android:paddingBottom="12dp">
+
+		<LinearLayout
+			android:id="@+id/modrinth_button"
+			style="@style/HomeNavItem">
+
+			<ImageView
+				style="@style/HomeNavIcon"
+				android:contentDescription="@null"
+				android:src="@drawable/ic_modrinth" />
+
+			<TextView
+				style="@style/HomeNavLabel"
+				android:text="Modrinth" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/skin_manager_button"
+			style="@style/HomeNavItem">
+
+			<ImageView
+				style="@style/HomeNavIcon"
+				android:contentDescription="@null"
+				android:src="@drawable/ic_lucide_shirt" />
+
+			<TextView
+				style="@style/HomeNavLabel"
+				android:text="Wardrobe" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/share_logs_button"
+			style="@style/HomeNavItem">
+
+			<ImageView
+				style="@style/HomeNavIcon"
+				android:contentDescription="@null"
+				android:src="@drawable/ic_lucide_share_2" />
+
+			<TextView
+				style="@style/HomeNavLabel"
+				android:text="@string/main_share_logs" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/open_files_button"
+			style="@style/HomeNavItem">
+
+			<ImageView
+				style="@style/HomeNavIcon"
+				android:contentDescription="@null"
+				android:src="@drawable/ic_akar_folder" />
+
+			<TextView
+				style="@style/HomeNavLabel"
+				android:text="Folder" />
+		</LinearLayout>
+	</LinearLayout>
+
+</LinearLayout>

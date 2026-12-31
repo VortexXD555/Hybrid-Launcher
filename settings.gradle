@@ -14,8 +14,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name='MojoLauncher'
-include ':app_mojo'
+rootProject.name='HybridLauncher'
+include ':app_hybrid'
 
 include ':forge_installer'
 include ':NoBlocklist'
