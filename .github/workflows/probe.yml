@@ -82,7 +82,14 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build no-runtime debug APK
-        run: gradle :app_hybrid:assembleNoruntimeDebug
+        run: |
+          if gradle :app_hybrid:assembleNoruntimeDebug > /tmp/build_noruntime.log 2>&1; then
+            true
+          else
+            grep -aE "error:|FAILURE:|What went wrong|Manifest merger|cannot be smaller|Execution failed|Could not|duplicate|already exists" /tmp/build_noruntime.log | head -40 | while IFS= read -r l; do echo "::error::${l:0:240}"; done || true
+            grep -aA8 "What went wrong" /tmp/build_noruntime.log | head -60 || true
+            exit 1
+          fi
 
       - name: List declared activities
         run: python3 tools/probe/list_activities.py
