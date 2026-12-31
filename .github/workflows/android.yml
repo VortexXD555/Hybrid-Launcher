@@ -91,8 +91,18 @@ jobs:
       - name: Build Debug .apk
         run: |
           # Build the launcher
-          gradle :app_hybrid:assembleFullDebug
-          mv app_hybrid/build/outputs/apk/full/debug/app_hybrid-full-debug.apk out/app-debug-full.apk
+          ls app_hybrid/libs | while IFS= read -r f; do echo "::notice::libs: $f"; done
+          for aar in app_hybrid/libs/*.aar; do
+            m=$(unzip -p "$aar" AndroidManifest.xml 2>/dev/null | grep -o 'minSdkVersion="[^"]*"' | head -1 || true)
+            echo "::notice::${aar##*/} $m"
+          done
+          if gradle :app_hybrid:assembleFullDebug > /tmp/build_full.log 2>&1; then
+            mv app_hybrid/build/outputs/apk/full/debug/app_hybrid-full-debug.apk out/app-debug-full.apk
+          else
+            grep -aE "error:|FAILURE:|What went wrong|Manifest merger|cannot be smaller|Execution failed|Could not|duplicate|already exists" /tmp/build_full.log | head -40 | while IFS= read -r l; do echo "::error::${l:0:240}"; done || true
+            grep -aA8 "What went wrong" /tmp/build_full.log | head -60 || true
+            exit 1
+          fi
 
       - name: Build Debug .apk (No runtime)
         run: |
