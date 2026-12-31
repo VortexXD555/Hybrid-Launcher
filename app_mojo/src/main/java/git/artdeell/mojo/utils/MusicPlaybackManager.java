@@ -20,6 +20,7 @@ public final class MusicPlaybackManager {
     /** Internal broadcast used by the in-game drawer (game process) to
      *  control playback owned by the launcher process. */
     public static final String ACTION_CONTROL = "git.artdeell.mojo.MUSIC_CONTROL";
+    public static final String ACTION_OPEN_PLAYER = "git.artdeell.mojo.MUSIC_OPEN_PLAYER";
     public static final String EXTRA_COMMAND = "music_command";
     public static final String CMD_TOGGLE = "toggle";
 

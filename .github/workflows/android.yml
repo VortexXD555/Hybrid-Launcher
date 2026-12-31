@@ -96,6 +96,22 @@ jobs:
           md5sum out/app-debug-full.apk > out/app-debug-full.md5
           md5sum out/app-debug-noruntime.apk > out/app-debug-noruntime.md5
 
+      - name: Publish HybridLauncherV1 release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/app-debug-full.apk out/HybridLauncherV1.apk
+          if gh release view V1 >/dev/null 2>&1; then
+            gh release upload V1 out/HybridLauncherV1.apk --clobber
+          else
+            gh release create V1 out/HybridLauncherV1.apk \
+              --latest \
+              --title "Hybrid Launcher V1" \
+              --notes "Latest Hybrid Launcher build (debug APK). Commit: ${{ github.sha }}" \
+              --target "${{ github.sha }}"
+          fi
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:

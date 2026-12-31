@@ -94,10 +94,15 @@ public class LauncherActivity extends BaseActivity {
     private static LauncherActivity sInstance;
 
     /** Receives play/pause commands from the in-game drawer (game process). */
-    private final android.content.BroadcastReceiver mMusicControlReceiver = new android.content.BroadcastReceiver() {
+        private final android.content.BroadcastReceiver mMusicControlReceiver = new android.content.BroadcastReceiver() {
         @Override
         public void onReceive(android.content.Context context, android.content.Intent intent) {
             if (intent == null) return;
+            if (git.artdeell.mojo.utils.MusicPlaybackManager.ACTION_OPEN_PLAYER.equals(intent.getAction())) {
+                android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+                ui.postDelayed(LauncherActivity.this::openMusicPlayerScreen, 150);
+                return;
+            }
             String command = intent.getStringExtra(git.artdeell.mojo.utils.MusicPlaybackManager.EXTRA_COMMAND);
             if (git.artdeell.mojo.utils.MusicPlaybackManager.CMD_TOGGLE.equals(command)) {
                 git.artdeell.mojo.utils.MusicPlaybackManager manager =
@@ -186,6 +191,7 @@ public class LauncherActivity extends BaseActivity {
         try {
             android.content.IntentFilter musicFilter = new android.content.IntentFilter(
                     git.artdeell.mojo.utils.MusicPlaybackManager.ACTION_CONTROL);
+            musicFilter.addAction(git.artdeell.mojo.utils.MusicPlaybackManager.ACTION_OPEN_PLAYER);
             if (android.os.Build.VERSION.SDK_INT >= 33) {
                 registerReceiver(mMusicControlReceiver, musicFilter, android.content.Context.RECEIVER_NOT_EXPORTED);
             } else {
@@ -204,7 +210,10 @@ public class LauncherActivity extends BaseActivity {
                     && LauncherPreferences.DEFAULT_PREF.getBoolean("reduceMotion", false);
         } catch (Throwable ignored) {
         }
-        if (!reduceMotion) {
+        boolean openMusicDirect = getIntent() != null && getIntent().getBooleanExtra("open_music", false)
+                && savedInstanceState == null;
+        if (openMusicDirect) getIntent().removeExtra("open_music");
+        if (!reduceMotion && !openMusicDirect) {
             git.artdeell.mojo.utils.HybridUI.Intro.show(this);
         }
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
@@ -250,6 +259,10 @@ public class LauncherActivity extends BaseActivity {
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         mProgressLayout.observe(ProgressLayout.INSTANCE_INSTALL);
         mProgressLayout.observe(ProgressLayout.DATA_MIGRATION);
+
+        if (openMusicDirect) {
+            getWindow().getDecorView().post(this::openMusicPlayerScreen);
+        }
     }
 
     @Override
@@ -382,10 +395,23 @@ public class LauncherActivity extends BaseActivity {
                 .apply();
     }
 
+    /** Opens the music player screen (used from the in-game drawer). */
+    public void openMusicPlayerScreen() {
+        try {
+            if (isFinishing() || isDestroyed()) return;
+            getSupportFragmentManager().beginTransaction()
+                    .setReorderingAllowed(true)
+                    .addToBackStack(git.artdeell.mojo.fragments.MusicPlayerFragment.class.getName())
+                    .replace(R.id.container_fragment, git.artdeell.mojo.fragments.MusicPlayerFragment.class,
+                            null, "MUSIC_PLAYER_TAG")
+                    .commitAllowingStateLoss();
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Pauses the background loop while a song plays in the launcher
      *  music player, and resumes it (per preferences) afterwards. */
-    public static void setBackgroundMusicDucked(boolean ducked) {
-        LauncherActivity activity = sInstance;
+    public static void setBackgroundMusicDucked(boolean ducked) {        LauncherActivity activity = sInstance;
         if (activity == null) return;
         if (ducked) {
             activity.pauseMusic();

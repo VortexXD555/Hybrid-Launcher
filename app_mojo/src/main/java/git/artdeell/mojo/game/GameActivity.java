@@ -279,7 +279,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 2: openQuickSettings(); break;
                      case 3: openCustomControls(); break;
                      case 4: toggleScreenRecording(); break;
-                     case 5: toggleMusicPlayback(); break;
+                     case 5: openMusicPlayer(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -363,6 +363,24 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 R.drawable.ic_line_sliders, R.drawable.ic_line_gamepad,
                 R.drawable.ic_line_record, R.drawable.ic_line_music
         };
+    }
+
+    /** Opens the launcher music screen without leaving the game. */
+    private void openMusicPlayer() {
+        try {
+            Intent musicUiIntent = new Intent(this, git.artdeell.mojo.LauncherActivity.class);
+            musicUiIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            musicUiIntent.putExtra("open_music", true);
+            startActivity(musicUiIntent);
+            // For an already-running launcher instance (reordered to front, no new intent
+            // callback for a standard launchMode), ask it over an in-app broadcast.
+            Intent openPlayer = new Intent(git.artdeell.mojo.utils.MusicPlaybackManager.ACTION_OPEN_PLAYER);
+            openPlayer.setPackage(getPackageName());
+            sendBroadcast(openPlayer);
+        } catch (Throwable e) {
+            // Fallback: at least try to control playback remotely
+            toggleMusicPlayback();
+        }
     }
 
     /** Sends a play/pause command to the launcher process music player. */
